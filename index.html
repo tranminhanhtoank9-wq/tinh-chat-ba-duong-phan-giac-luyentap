@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luyện Tập & Chinh Phục Tính Chất Ba Đường Phân Giác</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] } };</script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f1f5f9; overflow: hidden; margin: 0; padding: 0; }
+        
+        .stage-card { display: none; transition: all 0.3s ease; }
+        .stage-card.active { display: block; animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes scoreBump { 0% { transform: scale(1); } 50% { transform: scale(1.3); color: #10b981; } 100% { transform: scale(1); } }
+        @keyframes scoreDrop { 0% { transform: scale(1); } 50% { transform: scale(1.3); color: #ef4444; } 100% { transform: scale(1); } }
+        
+        .word-btn { padding: 6px 14px; background-color: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); font-size: 0.875rem; font-weight: 600; color: #334155; cursor: pointer; transition: all 0.2s; user-select: none; }
+        .word-btn:hover { background-color: #eff6ff; border-color: #60a5fa; color: #1d4ed8; transform: translateY(-1px); box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .word-btn:active { transform: scale(0.95); }
+        
+        .blank-slot { display: inline-block; min-width: 80px; border-bottom: 2px dashed #3b82f6; color: #1d4ed8; font-weight: bold; text-align: center; padding: 0 8px; cursor: pointer; transition: all 0.3s; min-height: 24px; user-select: none; line-height: 1.5; }
+        .blank-slot:hover { background-color: #eff6ff; }
+        .blank-slot.error { border-bottom-color: #ef4444; color: #dc2626; background-color: #fef2f2; }
+        .blank-slot.success { border-bottom-color: #10b981; color: #10b981; cursor: default;}
+        
+        .drill-input { width: 60px; text-align: center; font-weight: bold; color: #0f766e; border: none; border-bottom: 2px solid #0d9488; background: transparent; outline: none; padding: 2px; transition: all 0.3s;}
+        .drill-input:focus { border-bottom-color: #f59e0b; }
+        .drill-input.success { border-bottom-color: #10b981; color: #10b981; pointer-events: none;}
+        .drill-input.error { border-bottom-color: #ef4444; color: #dc2626; background-color: #fef2f2;}
+
+        .sort-item { padding: 12px 16px; background-color: white; border: 1px solid #cbd5e1; border-radius: 8px; cursor: grab; transition: border-color 0.2s, box-shadow 0.2s; font-size: 0.875rem; color: #1e293b; box-shadow: 0 1px 2px rgba(0,0,0,0.05); display: flex; align-items: flex-start; gap: 12px;}
+        .sort-item:hover { border-color: #3b82f6; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .sort-item:active { cursor: grabbing; }
+        .sort-ghost { opacity: 0.4; background-color: #eff6ff; border: 2px dashed #3b82f6; }
+        .drag-handle { color: #94a3b8; cursor: grab; font-size: 1.2rem; line-height: 1; padding-top: 2px; }
+        
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #ffffff; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        .btn-disabled { opacity: 0.5; cursor: not-allowed; pointer-events: none;}
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col">
+
+<header class="bg-indigo-800 text-white px-5 py-3 shadow-md z-30 shrink-0 flex justify-between items-center h-14">
+    <h1 class="text-lg md:text-xl font-bold flex items-center tracking-wide">
+        <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+        Luyện Tập & Chinh Phục
+    </h1>
+    <div class="flex items-center gap-3">
+        <div class="bg-amber-400 text-amber-900 px-3 py-1 rounded-full font-bold shadow-sm flex items-center shadow-inner">
+            🏆 Điểm: <span id="header-score" class="ml-1 text-lg transition-transform duration-300 inline-block">0</span>
+        </div>
+        <button onclick="window.location.href='kham_pha.html'" class="text-xs md:text-sm bg-indigo-700 text-white hover:bg-indigo-600 border border-indigo-500 py-1.5 px-3 rounded-md font-semibold transition duration-200">🔙 Về Khám phá</button>
+        <button onclick="resetProgress()" class="text-xs md:text-sm bg-white text-indigo-800 hover:bg-indigo-50 py-1.5 px-3 rounded-md font-semibold shadow transition duration-200">🔄 Làm lại</button>
+    </div>
+</header>
+
+<!-- Main Workspace -->
+<div class="flex-grow w-full h-[calc(100vh-3.5rem)] overflow-y-auto bg-white p-4 md:p-8" id="learning-panel">
+    <div class="max-w-6xl mx-auto flex flex-col gap-6 pb-20">
+        
+        <!-- Progress -->
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 w-full max-w-3xl mx-auto">
+            <div class="flex items-center gap-3 w-full">
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-wide">Tiến trình</span>
+                <div class="h-2 flex-grow rounded-full bg-slate-200 overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-indigo-600 transition-all duration-500" style="width: 50%;"></div>
+                </div>
+                <span id="stage-text" class="text-sm font-bold text-indigo-700 whitespace-nowrap">Phần 1/2</span>
+            </div>
+        </div>
+
+        <!-- ================= TRẠM 4: LUYỆN TẬP THẦN TỐC ================= -->
+        <div id="stage4" class="stage-card active w-full max-w-3xl mx-auto">
+            <div class="bg-teal-50 border border-teal-200 p-5 md:p-8 rounded-xl shadow-sm">
+                <h3 class="font-bold text-2xl text-teal-800 mb-3 flex items-center">
+                    <svg class="w-7 h-7 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Phần 1: Luyện tập thần tốc
+                </h3>
+                <p class="mb-4 text-base text-slate-700 leading-relaxed">Vận dụng định lý để giải nhanh 5 câu hỏi. Em phải làm đúng hoặc dùng hết 2 lần thử mới được sang câu tiếp theo.<br>
+                    <span class="text-sm font-semibold text-teal-700 bg-teal-100 px-2 py-1 rounded inline-block mt-2">Đúng L1: +5đ | Đúng L2: +3đ | Sai: -2đ</span>
+                </p>
+                
+                <div id="drill-container" class="relative mt-6">
+                    <!-- Câu 1 -->
+                    <div id="drill-box-1" class="drill-box bg-white p-5 rounded-xl border border-teal-200 shadow-sm flex flex-col md:flex-row gap-5 items-start">
+                        <div class="flex-grow text-base text-slate-800 w-full">
+                            <p class="mb-3"><strong>Câu 1:</strong> Cho $\Delta ABC$, $I$ là giao điểm ba đường phân giác. Gọi $IM, IN, IK$ lần lượt là khoảng cách từ $I$ đến các cạnh $BC, AC, AB$.</p>
+                            <p class="bg-teal-50 p-3 rounded font-medium">Nếu $IM = 8\text{ cm}$ thì $IN = $ <input id="q4_1" type="text" class="drill-input" autocomplete="off" oninput="saveStage4Temp()"> $\text{cm}$.</p>
+                            <div class="mt-4 flex gap-3 items-center flex-wrap">
+                                <button id="btn-chk-1" onclick="checkDrill(1)" class="bg-teal-600 text-white px-5 py-2 rounded-lg font-bold hover:bg-teal-700 shadow-sm transition">Kiểm tra</button>
+                                <button id="btn-hint-1" onclick="showHint(1)" class="bg-amber-400 text-amber-900 px-4 py-2 rounded-lg font-bold hover:bg-amber-500 shadow-sm transition">💡 Gợi ý</button>
+                                <span id="fb-1" class="font-bold text-sm"></span>
+                            </div>
+                            <div id="hint-box-1" class="hidden mt-3 p-3 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-800 italic shadow-inner"></div>
+                            <div id="expl-box-1" class="hidden mt-4 p-4 bg-indigo-50 border-l-4 border-indigo-500 rounded-r-lg text-sm text-slate-800 shadow-sm">
+                                <p class="font-bold text-indigo-800 mb-2 text-base">📝 Lời giải chi tiết:</p>
+                                <p id="expl-text-1" class="mb-4 leading-relaxed"></p>
+                                <button id="btn-nxt-1" onclick="nextDrill(1)" class="bg-indigo-600 text-white px-5 py-2.5 rounded-lg font-bold hover:bg-indigo-700 shadow-md transition w-full md:w-auto">Đã hiểu, sang câu tiếp theo ➔</button>
+                            </div>
+                        </div>
+                        <div class="w-full md:w-56 aspect-[4/3] bg-slate-50 rounded border border-teal-100 shrink-0 relative flex items-center justify-center mt-4 md:mt-0">
+                            <canvas id="drillCanvas1" class="absolute inset-0 w-full h-full"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Câu 2 -->
+                    <div id="drill-box-2" class="drill-box hidden bg-white p-5 rounded-xl border border-teal-200 shadow-sm flex flex-col md:flex-row gap-5 items-start">
+                        <div class="flex-grow text-base text-slate-800 w-full">
+                            <p class="mb-3"><strong>Câu 2:</strong> Tâm đường tròn nội tiếp $G$ của $\Delta MNP$ cách cạnh $MN$ một khoảng là $x + 2\text{ (cm)}$ và cách cạnh $NP$ một khoảng $7\text{ (cm)}$.</p>
+                            <p class="bg-teal-50 p-3 rounded font-medium">Giá trị của $x$ là: <input id="q4_2" type="text" class="drill-input" autocomplete="off" oninput="saveStage4Temp()"></p>
+                            <div class="mt-4 flex gap-3 items-center flex-wrap">
+                                <button id="btn-chk-2" onclick="checkDrill(2)" class="bg-teal-600 text-white px-5 py-2 rounded-lg font-bold hover:bg-teal-700 shadow-sm transition">Kiểm tra</button>
+                                <button id="btn-hint-2" onclick="showHint(2)" class="bg-amber-400 text-amber-900 px-4 py-2 rounded-lg font-bold hover:bg-amber-500 shadow-sm transition">💡 Gợi ý</button>
+                                <span id="fb-2" class="font-bold text-sm"></span>
+                            </div>
+                            <div id="hint-box-2" class="hidden mt-3 p-3 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-800 italic shadow-inner"></div>
+                            <div id="expl-box-2" class="hidden mt-4 p-4 bg-indigo-50 border-l-4 border-indigo-500 rounded-r-lg text-sm text-slate-800 shadow-sm">
+                                <p class="font-bold text-indigo-800 mb-2 text-base">📝 Lời giải chi tiết:</p>
+                                <p id="expl-text-2" class="mb-4 leading-relaxed"></p>
+                                <button id="btn-nxt-2" onclick="nextDrill(2)" class="bg-indigo-600 text-white px-5 py-2.5 rounded-lg font-bold hover:bg-indigo-700 shadow-md transition w-full md:w-auto">Đã hiểu, sang câu tiếp theo ➔</button>
+                            </div>
+                        </div>
+                        <div class="w-full md:w-56 aspect-[4/3] bg-slate-50 rounded border border-teal-100 shrink-0 relative flex items-center justify-center mt-4 md:mt-0">
+                            <canvas id="drillCanvas2" class="absolute inset-0 w-full h-full"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Câu 3 -->
+                    <div id="drill-box-3" class="drill-box hidden bg-white p-5 rounded-xl border border-teal-200 shadow-sm flex flex-col md:flex-row gap-5 items-start">
+                        <div class="flex-grow text-base text-slate-800 w-full">
+                            <p class="mb-3"><strong>Câu 3:</strong> Cho $\Delta DEF$, $O$ là giao điểm ba đường phân giác. Khoảng cách từ $O$ đến $DE$ là $2x - 3$, khoảng cách từ $O$ đến $EF$ là $x + 1$.</p>
+                            <p class="bg-teal-50 p-3 rounded font-medium">Giá trị của $x$ là: <input id="q4_3" type="text" class="drill-input" autocomplete="off" oninput="saveStage4Temp()"></p>
+                            <div class="mt-4 flex gap-3 items-center flex-wrap">
+                                <button id="btn-chk-3" onclick="checkDrill(3)" class="bg-teal-600 text-white px-5 py-2 rounded-lg font-bold hover:bg-teal-700 shadow-sm transition">Kiểm tra</button>
+                                <button id="btn-hint-3" onclick="showHint(3)" class="bg-amber-400 text-amber-900 px-4 py-2 rounded-lg font-bold hover:bg-amber-500 shadow-sm transition">💡 Gợi ý</button>
+                                <span id="fb-3" class="font-bold text-sm"></span>
+                            </div>
+                            <div id="hint-box-3" class="hidden mt-3 p-3 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-800 italic shadow-inner"></div>
+                            <div id="expl-box-3" class="hidden mt-4 p-4 bg-indigo-50 border-l-4 border-indigo-500 rounded-r-lg text-sm text-slate-800 shadow-sm">
+                                <p class="font-bold text-indigo-800 mb-2 text-base">📝 Lời giải chi tiết:</p>
+                                <p id="expl-text-3" class="mb-4 leading-relaxed"></p>
+                                <button id="btn-nxt-3" onclick="nextDrill(3)" class="bg-indigo-600 text-white px-5 py-2.5 rounded-lg font-bold hover:bg-indigo-700 shadow-md transition w-full md:w-auto">Đã hiểu, sang câu tiếp theo ➔</button>
+                            </div>
+                        </div>
+                        <div class="w-full md:w-56 aspect-[4/3] bg-slate-50 rounded border border-teal-100 shrink-0 relative flex items-center justify-center mt-4 md:mt-0">
+                            <canvas id="drillCanvas3" class="absolute inset-0 w-full h-full"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Câu 4 -->
+                    <div id="drill-box-4" class="drill-box hidden bg-white p-5 rounded-xl border border-teal-200 shadow-sm flex flex-col md:flex-row gap-5 items-start">
+                        <div class="flex-grow text-base text-slate-800 w-full">
+                            <p class="mb-3"><strong>Câu 4:</strong> Vẫn quan sát $\Delta DEF$ ở câu trên. Ta đã biết khoảng cách từ tâm $O$ đến hai cạnh là bằng nhau.</p>
+                            <p class="bg-teal-50 p-3 rounded font-medium">Vậy khoảng cách từ điểm $O$ đến cạnh $DF$ sẽ dài bằng: <input id="q4_4" type="text" class="drill-input" autocomplete="off" oninput="saveStage4Temp()"></p>
+                            <div class="mt-4 flex gap-3 items-center flex-wrap">
+                                <button id="btn-chk-4" onclick="checkDrill(4)" class="bg-teal-600 text-white px-5 py-2 rounded-lg font-bold hover:bg-teal-700 shadow-sm transition">Kiểm tra</button>
+                                <button id="btn-hint-4" onclick="showHint(4)" class="bg-amber-400 text-amber-900 px-4 py-2 rounded-lg font-bold hover:bg-amber-500 shadow-sm transition">💡 Gợi ý</button>
+                                <span id="fb-4" class="font-bold text-sm"></span>
+                            </div>
+                            <div id="hint-box-4" class="hidden mt-3 p-3 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-800 italic shadow-inner"></div>
+                            <div id="expl-box-4" class="hidden mt-4 p-4 bg-indigo-50 border-l-4 border-indigo-500 rounded-r-lg text-sm text-slate-800 shadow-sm">
+                                <p class="font-bold text-indigo-800 mb-2 text-base">📝 Lời giải chi tiết:</p>
+                                <p id="expl-text-4" class="mb-4 leading-relaxed"></p>
+                                <button id="btn-nxt-4" onclick="nextDrill(4)" class="bg-indigo-600 text-white px-5 py-2.5 rounded-lg font-bold hover:bg-indigo-700 shadow-md transition w-full md:w-auto">Đã hiểu, sang câu tiếp theo ➔</button>
+                            </div>
+                        </div>
+                        <div class="w-full md:w-56 aspect-[4/3] bg-slate-50 rounded border border-teal-100 shrink-0 relative flex items-center justify-center mt-4 md:mt-0">
+                            <canvas id="drillCanvas4" class="absolute inset-0 w-full h-full"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Câu 5 -->
+                    <div id="drill-box-5" class="drill-box hidden bg-white p-5 rounded-xl border border-teal-200 shadow-sm flex flex-col md:flex-row gap-5 items-start">
+                        <div class="flex-grow text-base text-slate-800 w-full">
+                            <p class="mb-3"><strong>Câu 5:</strong> Gọi $J$ là tâm đường tròn nội tiếp $\Delta HIK$. Biết khoảng cách từ $J$ đến cạnh $HI$ là $6\text{ cm}$.</p>
+                            <p class="bg-teal-50 p-3 rounded font-medium">Tổng các khoảng cách từ $J$ đến cả 3 cạnh của tam giác bằng: <input id="q4_5" type="text" class="drill-input" autocomplete="off" oninput="saveStage4Temp()"> $\text{cm}$.</p>
+                            <div class="mt-4 flex gap-3 items-center flex-wrap">
+                                <button id="btn-chk-5" onclick="checkDrill(5)" class="bg-teal-600 text-white px-5 py-2 rounded-lg font-bold hover:bg-teal-700 shadow-sm transition">Kiểm tra</button>
+                                <button id="btn-hint-5" onclick="showHint(5)" class="bg-amber-400 text-amber-900 px-4 py-2 rounded-lg font-bold hover:bg-amber-500 shadow-sm transition">💡 Gợi ý</button>
+                                <span id="fb-5" class="font-bold text-sm"></span>
+                            </div>
+                            <div id="hint-box-5" class="hidden mt-3 p-3 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-800 italic shadow-inner"></div>
+                            <div id="expl-box-5" class="hidden mt-4 p-4 bg-indigo-50 border-l-4 border-indigo-500 rounded-r-lg text-sm text-slate-800 shadow-sm">
+                                <p class="font-bold text-indigo-800 mb-2 text-base">📝 Lời giải chi tiết:</p>
+                                <p id="expl-text-5" class="mb-4 leading-relaxed"></p>
+                                <button id="btn-nxt-5" onclick="nextDrill(5)" class="bg-indigo-600 text-white px-5 py-2.5 rounded-lg font-bold hover:bg-indigo-700 shadow-md transition w-full md:w-auto">Kết thúc Luyện Tập</button>
+                            </div>
+                        </div>
+                        <div class="w-full md:w-56 aspect-[4/3] bg-slate-50 rounded border border-teal-100 shrink-0 relative flex items-center justify-center mt-4 md:mt-0">
+                            <canvas id="drillCanvas5" class="absolute inset-0 w-full h-full"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Chuyển cảnh -->
+                    <div id="drill-done" class="hidden text-center mt-6">
+                        <div class="bg-green-100 p-4 rounded-xl border border-green-300 inline-block w-full">
+                            <p class="text-xl font-bold text-green-800 mb-2">🎉 Hoàn thành Luyện tập Thần tốc!</p>
+                            <p class="text-green-700 mb-4">Các em đã nắm rất vững nền tảng tính toán. Hãy sẵn sàng cho thử thách cao hơn.</p>
+                            <button onclick="goToChallenge()" class="bg-indigo-600 text-white text-lg font-bold px-6 py-3 rounded-xl hover:bg-indigo-700 transition shadow-md w-full md:w-auto">BƯỚC VÀO GÓC CHINH PHỤC ➔</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= GÓC CHINH PHỤC (FULL SCREEN 2 CỘT) ================= -->
+        <div id="stageChallenge" class="stage-card w-full">
+            <div class="bg-gradient-to-r from-red-600 to-orange-600 text-white p-6 text-center rounded-t-2xl shadow-lg border border-red-700">
+                <h3 class="font-bold text-3xl uppercase tracking-widest mb-2">🔥 GÓC CHINH PHỤC</h3>
+                <p class="text-base text-red-100">Thử thách lập luận logic Toán học</p>
+            </div>
+            <div class="bg-white rounded-b-2xl shadow-md border border-slate-200 flex flex-col xl:flex-row overflow-hidden">
+                
+                <!-- Phần Trái: Đề Bài + Hình tĩnh Lớn -->
+                <div class="w-full xl:w-[45%] bg-slate-50 p-6 md:p-8 border-r border-slate-200 flex flex-col">
+                    <p class="font-bold text-slate-800 mb-4 text-xl border-b border-slate-300 pb-2">Đề bài:</p>
+                    <p class="text-base leading-relaxed text-slate-700 mb-6 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                        Cho tam giác $AOB$ vuông tại $O$. Hai đường phân giác $AM$ và $BN$ cắt nhau tại $I$. Gọi $H, K, T$ lần lượt là chân đường vuông góc vẽ từ $I$ đến các cạnh $AB, OA$ và $OB$. Cho biết $IH = 3\text{ cm}$.<br><br>
+                        a) Tính số đo góc $\widehat{IOA}$.<br>
+                        b) Tính độ dài $IK$ và $IT$.
+                    </p>
+                    <div class="w-full aspect-[4/3] bg-white rounded-xl shadow-inner border-2 border-slate-300 relative shrink-0 mt-auto flex items-center justify-center overflow-hidden">
+                        <canvas id="challengeCanvas" class="w-full h-full"></canvas>
+                    </div>
+                </div>
+
+                <!-- Phần Phải: Nhiệm vụ tư duy -->
+                <div class="w-full xl:w-[55%] p-6 md:p-8 flex flex-col">
+                    <div class="flex justify-between items-center mb-4 bg-orange-50 p-3 rounded-lg border border-orange-200">
+                        <span class="text-sm font-bold text-orange-800 uppercase tracking-wide">Điểm Nhiệm vụ:</span>
+                        <span class="text-sm font-bold text-orange-700">Sơ đồ đúng: <span class="bg-orange-200 px-2 rounded">+30đ</span> | Sắp xếp đúng: <span class="bg-orange-200 px-2 rounded">+20đ</span></span>
+                    </div>
+
+                    <div class="mb-6 p-5 bg-white border border-red-200 rounded-xl shadow-sm">
+                        <p class="text-sm font-bold text-slate-500 uppercase mb-3 tracking-wide">Ngân hàng từ khóa (Click để điền vào phần 1):</p>
+                        <div class="flex flex-wrap gap-2.5">
+                            <button class="word-btn" onclick="pickWord(5, 'đường phân giác')">đường phân giác</button>
+                            <button class="word-btn" onclick="pickWord(5, 'đường cao')">đường cao</button>
+                            <button class="word-btn" onclick="pickWord(5, 'đường trung trực')">đường trung trực</button>
+                            <button class="word-btn" onclick="pickWord(5, 'góc aob')">góc AOB</button>
+                            <button class="word-btn" onclick="pickWord(5, 'góc oab')">góc OAB</button>
+                            <button class="word-btn" onclick="pickWord(5, '45°')">45°</button>
+                            <button class="word-btn" onclick="pickWord(5, '60°')">60°</button>
+                            <button class="word-btn" onclick="pickWord(5, '3 cm')">3 cm</button>
+                            <button class="word-btn" onclick="pickWord(5, '4 cm')">4 cm</button>
+                            <button class="word-btn" onclick="pickWord(5, 'cách đều')">cách đều</button>
+                            <button class="word-btn" onclick="pickWord(5, 'bằng nhau')">bằng nhau</button>
+                        </div>
+                    </div>
+
+                    <!-- Phần 1: Sơ đồ suy ngược -->
+                    <div class="mb-8 flex-grow flex flex-col">
+                        <p class="font-bold text-blue-900 mb-4 text-lg border-b border-blue-200 pb-2">Phần 1: Sơ đồ tư duy (Suy ngược)</p>
+                        
+                        <div class="flex flex-col items-center gap-3 text-base text-center flex-grow justify-center w-full">
+                            <div class="bg-red-100 border border-red-300 text-red-800 p-4 rounded-xl font-bold shadow-sm w-full max-w-lg text-lg">
+                                Đích đến: $\widehat{IOA} = $ <span id="s5_slot0" onclick="clearSlot(5, 0)" class="blank-slot !min-w-[50px] !text-red-700 !border-red-500 bg-white">...</span> và $IK = IT = $ <span id="s5_slot1" onclick="clearSlot(5, 1)" class="blank-slot !min-w-[60px] !text-red-700 !border-red-500 bg-white">...</span>
+                            </div>
+                            <div class="text-slate-400 font-bold">↑ (Áp dụng tính chất)</div>
+                            <div class="bg-orange-50 border border-orange-200 text-orange-900 p-4 rounded-xl shadow-sm w-full max-w-lg leading-relaxed">
+                                $OI$ là tia phân giác của <span id="s5_slot2" onclick="clearSlot(5, 2)" class="blank-slot !min-w-[70px] bg-white">...</span> <br> và $I$ <span id="s5_slot3" onclick="clearSlot(5, 3)" class="blank-slot !min-w-[70px] bg-white">...</span> ba cạnh $AB, OA, OB$.
+                            </div>
+                            <div class="text-slate-400 font-bold">↑ (Vì sao?)</div>
+                            <div class="bg-amber-50 border border-amber-200 text-amber-900 p-4 rounded-xl shadow-sm w-full max-w-lg font-medium">
+                                $I$ là giao điểm ba đường phân giác của $\Delta AOB$
+                            </div>
+                            <div class="text-slate-400 font-bold">↑ (Theo giả thiết)</div>
+                            <div class="bg-yellow-50 border border-yellow-200 text-yellow-900 p-4 rounded-xl shadow-sm w-full max-w-lg leading-relaxed">
+                                $AM$ và $BN$ là hai <span id="s5_slot4" onclick="clearSlot(5, 4)" class="blank-slot !min-w-[70px] bg-white">...</span> cắt nhau tại $I$.
+                            </div>
+                        </div>
+                        <button id="btn-check-map" onclick="checkChallengeMap()" class="mt-8 bg-orange-500 text-white text-lg font-bold px-4 py-3.5 rounded-xl hover:bg-orange-600 w-full transition shadow-md">Xác nhận Sơ đồ</button>
+                        <p id="err5" class="text-red-600 text-sm font-medium mt-3 hidden bg-red-50 p-3 rounded-lg border border-red-200 text-center">⚠ Vui lòng kiểm tra lại các vị trí điền.</p>
+                    </div>
+
+                    <!-- Phần 2: Sắp xếp bài giải -->
+                    <div id="part2-sorting" class="hidden opacity-0 transition-opacity duration-500 pt-6 border-t-2 border-slate-200 flex-col flex-grow">
+                        <p class="font-bold text-blue-900 mb-2 text-lg">Phần 2: Hoàn thiện Bài giải</p>
+                        <p class="text-base text-slate-600 mb-5">Nhấn giữ và kéo thả các ý dưới đây để sắp xếp thành một bài giải hoàn chỉnh và hợp lý.</p>
+                        
+                        <div id="sortable-list" class="flex flex-col gap-3 mb-6 min-h-[250px] p-4 bg-slate-50 border-2 border-dashed border-slate-300 rounded-xl flex-grow">
+                        </div>
+                        
+                        <button id="btn-submit-final" onclick="checkFinalChallenge()" class="mt-auto bg-red-600 text-white text-lg font-bold px-4 py-3.5 rounded-xl hover:bg-red-700 w-full transition shadow-md">Nộp bài Chinh Phục</button>
+                        <p id="err6" class="text-red-600 text-sm font-medium mt-3 hidden bg-red-50 p-3 rounded-lg border border-red-200 text-center">⚠ Trình tự lập luận chưa chính xác. Yêu cầu sắp xếp lại (Gợi ý: Đi từ Giả thiết $\rightarrow$ Tính chất $\rightarrow$ Kết quả).</p>
+                    </div>
+
+                    <div id="success-final" class="hidden mt-8 text-center">
+                        <div class="bg-green-50 p-6 rounded-2xl border-2 border-green-400 shadow-lg mb-4">
+                            <p class="text-green-700 text-3xl font-extrabold uppercase tracking-widest mb-3">🎉 XUẤT SẮC!</p>
+                            <p class="text-green-800 text-base font-medium">Các em đã hoàn thành xuất sắc Thử thách lập luận logic Toán học và kết thúc trọn vẹn bài học ngày hôm nay.</p>
+                        </div>
+                        <div id="bonus-badge" class="hidden animate-bounce mt-4"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- APP STATE & SCORE ---
+    let currentStage = localStorage.getItem('lt_stage') ? parseInt(localStorage.getItem('lt_stage')) : 4;
+    let score = parseInt(localStorage.getItem('lt_score') || '0');
+    
+    // Drill States
+    let currentDrill = parseInt(localStorage.getItem('lt_drill_curr') || '1');
+    let drillState = JSON.parse(localStorage.getItem('lt_drill_state') || '{}');
+    // Ensure all 5 drills are in state
+    for(let i=1; i<=5; i++) { if(!drillState[i]) drillState[i] = { done: false, attempts: 0, val: '', passed: false }; }
+
+    let sortableInst = null;
+    
+    let slotData = {
+        5: { slots: ['', '', '', '', ''], expected: ['45°', '3 cm', 'góc aob', 'cách đều', 'đường phân giác'] } 
+    };
+
+    // Dữ liệu Luyện tập: Đáp án, Gợi ý, Lời giải
+    const drillData = [
+        { ans: '8', hint: 'Khoảng cách từ giao điểm ba đường phân giác đến ba cạnh của tam giác là bằng nhau.', expl: 'Vì $I$ là giao điểm ba đường phân giác nên $I$ cách đều 3 cạnh của tam giác. Suy ra khoảng cách từ $I$ đến cạnh $AC$ bằng khoảng cách từ $I$ đến cạnh $BC$.<br>Do đó, $IN = IM = 8\\text{ cm}$.' },
+        { ans: '5', hint: 'Tâm đường tròn nội tiếp cũng chính là giao điểm 3 đường phân giác, nên nó cách đều ba cạnh.', expl: 'Vì $G$ là tâm đường tròn nội tiếp nên khoảng cách từ $G$ đến hai cạnh $MN$ và $NP$ là bằng nhau. Ta thiết lập được phương trình:<br> $x + 2 = 7 \\Rightarrow x = 7 - 2 \\Rightarrow x = 5$.' },
+        { ans: '4', hint: 'Hãy lập phương trình cho hai khoảng cách bằng nhau và tìm $x$.', expl: 'Vì $O$ là giao điểm ba đường phân giác nên khoảng cách từ tâm $O$ đến hai cạnh $DE$ và $EF$ là bằng nhau. Ta có phương trình:<br>$2x - 3 = x + 1$<br>$\\Rightarrow 2x - x = 1 + 3$<br>$\\Rightarrow x = 4$.' },
+        { ans: '5', hint: 'Lấy giá trị $x$ vừa tìm được ở Câu 3 thay vào công thức tính khoảng cách đến EF.', expl: 'Theo kết quả câu 3 ta tìm được $x = 4$. Lại có khoảng cách từ tâm $O$ đến cạnh $DF$ bằng với khoảng cách từ $O$ đến $EF$ (đều là khoảng cách từ tâm $O$ tới biên).<br>Thay số vào biểu thức $x + 1$, ta được: $4 + 1 = 5\\text{ (cm)}$.' },
+        { ans: '18', hint: 'Một tam giác có mấy cạnh? Vậy có tổng cộng mấy khoảng cách từ tâm $J$ đến các cạnh?', expl: 'Vì $J$ là tâm đường tròn nội tiếp nên khoảng cách từ $J$ đến mỗi cạnh đều bằng nhau và bằng $6\\text{ cm}$.<br>Tam giác $\\Delta HIK$ có 3 cạnh, suy ra tổng các khoảng cách là:<br> $6 + 6 + 6 = 18\\text{ (cm)}$.' }
+    ];
+
+    const expectedOrder = ['sB', 'sD', 'sA', 'sE', 'sC'];
+    const sortStatements = {
+        'sA': 'A. Do đó, tia $OI$ là tia phân giác của $\\widehat{AOB}$ và $I$ cách đều ba cạnh $AB, OA, OB$.',
+        'sB': 'B. Xét $\\Delta AOB$, có $AM$ và $BN$ là hai đường phân giác cắt nhau tại $I$.',
+        'sC': 'C. Vì $I$ cách đều ba cạnh nên $IK = IT = IH = 3\\text{ cm}$.',
+        'sD': 'D. Suy ra $I$ là giao điểm ba đường phân giác của tam giác.',
+        'sE': 'E. Vì $\\widehat{AOB} = 90^\\circ$ nên $\\widehat{IOA} = 90^\\circ : 2 = 45^\\circ$.'
+    };
+    const validOrder1 = ['sB', 'sD', 'sA', 'sE', 'sC'];
+    const validOrder2 = ['sB', 'sD', 'sA', 'sC', 'sE'];
+
+    // --- SCORE UPDATER ---
+    function updateScore(pts) {
+        score += pts;
+        localStorage.setItem('lt_score', score.toString());
+        let el = document.getElementById('header-score');
+        el.innerText = score;
+        
+        // Animation
+        el.style.animation = 'none';
+        void el.offsetWidth; // trigger reflow
+        el.style.animation = pts > 0 ? 'scoreBump 0.5s ease' : 'scoreDrop 0.5s ease';
+    }
+
+    // --- CANVAS ENGINE (MINI-CANVAS TRẠM 4) ---
+    function distance(p1, p2) { return Math.hypot(p1.x - p2.x, p1.y - p2.y); }
+    function getIncenter(points) {
+        let a = distance(points[1], points[2]); let b = distance(points[0], points[2]); let c = distance(points[0], points[1]); 
+        let p = a + b + c; if(p === 0) return {x:0, y:0, r:0};
+        let Ix = (a*points[0].x + b*points[1].x + c*points[2].x) / p; let Iy = (a*points[0].y + b*points[1].y + c*points[2].y) / p;
+        let s = p / 2; let area = Math.sqrt(s * (s-a) * (s-b) * (s-c)); let r = area / s; 
+        return { x: Ix, y: Iy, r: r, a:a, b:b, c:c };
+    }
+    function getBisectorFeet(points, I) {
+        let Da_x = (points[1].x * I.b + points[2].x * I.c) / (I.b + I.c); let Da_y = (points[1].y * I.b + points[2].y * I.c) / (I.b + I.c);
+        let Db_x = (points[0].x * I.a + points[2].x * I.c) / (I.a + I.c); let Db_y = (points[0].y * I.a + points[2].y * I.c) / (I.a + I.c);
+        let Dc_x = (points[0].x * I.a + points[1].x * I.b) / (I.a + I.b); let Dc_y = (points[0].y * I.a + points[1].y * I.b) / (I.a + I.b);
+        return { Da: {x:Da_x, y:Da_y}, Db: {x:Db_x, y:Db_y}, Dc: {x:Dc_x, y:Dc_y} };
+    }
+    function drawPerpMini(ctx, I, A, B, distText, footLabel, highlight=false) {
+        let dx = B.x - A.x; let dy = B.y - A.y;
+        let len = Math.hypot(dx, dy); let udx = dx / len; let udy = dy / len;
+        let t = ((I.x - A.x)*dx + (I.y - A.y)*dy) / (len*len);
+        let Px = A.x + t*dx; let Py = A.y + t*dy;
+
+        ctx.beginPath(); ctx.moveTo(I.x, I.y); ctx.lineTo(Px, Py);
+        ctx.strokeStyle = highlight ? '#ef4444' : '#ea580c'; 
+        ctx.lineWidth = highlight ? 2.5 : 1.5; ctx.stroke();
+
+        let size = 8; let nx = Px - I.x; let ny = Py - I.y; 
+        let nLen = Math.hypot(nx, ny); let unx = nx / nLen; let uny = ny / nLen;
+        ctx.beginPath();
+        ctx.moveTo(Px - udx*size, Py - udy*size); ctx.lineTo(Px - udx*size - unx*size, Py - udy*size - uny*size); ctx.lineTo(Px - unx*size, Py - uny*size);
+        ctx.stroke();
+
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        if(distText) {
+            ctx.fillStyle = highlight ? '#dc2626' : '#9a3412'; ctx.font = highlight ? "bold 14px Arial" : "bold 12px Arial";
+            ctx.fillText(distText, (I.x + Px)/2 - udx*12, (I.y + Py)/2 - udy*12);
+        }
+        if(footLabel) {
+            ctx.fillStyle = '#1e293b'; ctx.font = "bold 14px Arial";
+            ctx.fillText(footLabel, Px + unx*14, Py + uny*14);
+        }
+    }
+    function drawPtMini(ctx, p, label, color, pos='top') {
+        ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff'; ctx.fill();
+        ctx.lineWidth = 1.5; ctx.strokeStyle = color; ctx.stroke();
+        ctx.fillStyle = '#0f172a'; ctx.font = "bold 14px Arial";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        let ox = 0, oy = 0;
+        if(pos === 'top') { oy = -15; }
+        else if (pos === 'bottom-left') { ox = -15; oy = 15; }
+        else if (pos === 'bottom-right') { ox = 15; oy = 15; }
+        else if (pos === 'center') { ox = 15; oy = 12; }
+        ctx.fillText(label, p.x + ox, p.y + oy);
+    }
+
+    function drawMiniTriangle(canvasId, pLabels, cLabel, fLabels, dTexts, hlIdx=-1) {
+        const c = document.getElementById(canvasId); if(!c) return;
+        const rect = c.parentElement.getBoundingClientRect(); if(rect.width===0) return;
+        const dpr = window.devicePixelRatio || 1;
+        c.width = rect.width * dpr; c.height = rect.height * dpr;
+        const ctx = c.getContext('2d'); ctx.scale(dpr, dpr);
+        
+        let w = rect.width, h = rect.height;
+        let pts = [ {x: w*0.4, y: h*0.2}, {x: w*0.15, y: h*0.8}, {x: w*0.85, y: h*0.8} ];
+        const I = getIncenter(pts);
+
+        // Lưới mờ
+        ctx.beginPath(); ctx.strokeStyle='rgba(0,0,0,0.03)'; ctx.lineWidth=1;
+        for(let x=0; x<=w; x+=20) { ctx.moveTo(x,0); ctx.lineTo(x,h); }
+        for(let y=0; y<=h; y+=20) { ctx.moveTo(0,y); ctx.lineTo(w,y); }
+        ctx.stroke();
+
+        // Tam giác
+        ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); ctx.lineTo(pts[1].x, pts[1].y); ctx.lineTo(pts[2].x, pts[2].y); ctx.closePath();
+        ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle='#334155'; ctx.stroke();
+        
+        // Phân giác mờ
+        let fts = getBisectorFeet(pts, I);
+        ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); ctx.lineTo(fts.Da.x, fts.Da.y); ctx.strokeStyle='rgba(37,99,235,0.3)'; ctx.lineWidth=1; ctx.setLineDash([4,4]); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(pts[1].x, pts[1].y); ctx.lineTo(fts.Db.x, fts.Db.y); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(pts[2].x, pts[2].y); ctx.lineTo(fts.Dc.x, fts.Dc.y); ctx.stroke(); ctx.setLineDash([]);
+
+        drawPerpMini(ctx, I, pts[0], pts[1], dTexts[2], fLabels[2], hlIdx===2); // AB
+        drawPerpMini(ctx, I, pts[1], pts[2], dTexts[0], fLabels[0], hlIdx===0); // BC
+        drawPerpMini(ctx, I, pts[2], pts[0], dTexts[1], fLabels[1], hlIdx===1); // AC
+
+        drawPtMini(ctx, I, cLabel, '#ef4444', 'center');
+        drawPtMini(ctx, pts[0], pLabels[0], '#1e293b', 'top');
+        drawPtMini(ctx, pts[1], pLabels[1], '#1e293b', 'bottom-left');
+        drawPtMini(ctx, pts[2], pLabels[2], '#1e293b', 'bottom-right');
+    }
+
+    function renderAllDrillCanvases() {
+        drawMiniTriangle('drillCanvas1', ['A','B','C'], 'I', ['M','N','K'], ['8', '?', '']);
+        drawMiniTriangle('drillCanvas2', ['M','N','P'], 'G', ['','',''], ['7', '', 'x+2']);
+        drawMiniTriangle('drillCanvas3', ['D','E','F'], 'O', ['','',''], ['x+1', '', '2x-3']);
+        drawMiniTriangle('drillCanvas4', ['D','E','F'], 'O', ['','',''], ['x+1', '?', '2x-3'], 1);
+        drawMiniTriangle('drillCanvas5', ['H','I','K'], 'J', ['','',''], ['', '', '6']);
+    }
+
+
+    // --- CANVAS TRẠM CHINH PHỤC ---
+    function drawChallengeCanvas() {
+        const sCanvas = document.getElementById('challengeCanvas'); if(!sCanvas) return;
+        const rect = sCanvas.parentElement.getBoundingClientRect();
+        if(rect.width === 0) return;
+        const dpr = window.devicePixelRatio || 1;
+        sCanvas.width = rect.width * dpr; sCanvas.height = rect.height * dpr;
+        const ctxS = sCanvas.getContext('2d'); ctxS.scale(dpr, dpr);
+        sCanvas.style.width = `${rect.width}px`; sCanvas.style.height = `${rect.height}px`;
+        
+        ctxS.beginPath(); ctxS.strokeStyle = 'rgba(0,0,0,0.05)'; ctxS.lineWidth = 1;
+        for(let x=0; x<=rect.width; x+=40) { ctxS.moveTo(x,0); ctxS.lineTo(x,rect.height); }
+        for(let y=0; y<=rect.height; y+=40) { ctxS.moveTo(0,y); ctxS.lineTo(rect.width,y); }
+        ctxS.stroke();
+
+        let sPts = [
+            { x: rect.width * 0.20, y: rect.height * 0.15, label: 'A' },
+            { x: rect.width * 0.20, y: rect.height * 0.85, label: 'O' },
+            { x: rect.width * 0.85, y: rect.height * 0.85, label: 'B' } 
+        ];
+        const I = getIncenter(sPts); const Feet = getBisectorFeet(sPts, I);
+
+        // Vuông góc O
+        ctxS.beginPath(); ctxS.moveTo(sPts[1].x + 28, sPts[1].y); ctxS.lineTo(sPts[1].x + 28, sPts[1].y - 28); ctxS.lineTo(sPts[1].x, sPts[1].y - 28); ctxS.strokeStyle = '#334155'; ctxS.lineWidth = 2.5; ctxS.stroke();
+        
+        // Tam giác AOB
+        ctxS.beginPath(); ctxS.moveTo(sPts[0].x, sPts[0].y); ctxS.lineTo(sPts[1].x, sPts[1].y); ctxS.lineTo(sPts[2].x, sPts[2].y); ctxS.closePath();
+        ctxS.fillStyle = '#ffffff'; ctxS.fill(); ctxS.lineWidth = 3; ctxS.strokeStyle = '#334155'; ctxS.stroke();
+
+        // Phân giác AM, BN
+        ctxS.beginPath(); ctxS.moveTo(sPts[0].x, sPts[0].y); ctxS.lineTo(Feet.Da.x, Feet.Da.y); ctxS.strokeStyle='#2563eb'; ctxS.lineWidth=2.5; ctxS.stroke();
+        ctxS.beginPath(); ctxS.moveTo(sPts[2].x, sPts[2].y); ctxS.lineTo(Feet.Dc.x, Feet.Dc.y); ctxS.stroke();
+
+        // Cung góc
+        let a1 = Math.atan2(sPts[2].y - sPts[0].y, sPts[2].x - sPts[0].x); let a2 = Math.atan2(sPts[1].y - sPts[0].y, sPts[1].x - sPts[0].x);
+        ctxS.beginPath(); ctxS.arc(sPts[0].x, sPts[0].y, 45, a1, a2, false); ctxS.lineWidth=1.5; ctxS.stroke();
+        ctxS.beginPath(); ctxS.moveTo(sPts[0].x+40*Math.cos(a1+(a2-a1)/4), sPts[0].y+40*Math.sin(a1+(a2-a1)/4)); ctxS.lineTo(sPts[0].x+50*Math.cos(a1+(a2-a1)/4), sPts[0].y+50*Math.sin(a1+(a2-a1)/4)); ctxS.stroke();
+        ctxS.beginPath(); ctxS.moveTo(sPts[0].x+40*Math.cos(a1+3*(a2-a1)/4), sPts[0].y+40*Math.sin(a1+3*(a2-a1)/4)); ctxS.lineTo(sPts[0].x+50*Math.cos(a1+3*(a2-a1)/4), sPts[0].y+50*Math.sin(a1+3*(a2-a1)/4)); ctxS.stroke();
+
+        let b1 = Math.atan2(sPts[1].y - sPts[2].y, sPts[1].x - sPts[2].x); let b2 = Math.atan2(sPts[0].y - sPts[2].y, sPts[0].x - sPts[2].x);
+        ctxS.beginPath(); ctxS.arc(sPts[2].x, sPts[2].y, 45, b1, b2, false); ctxS.stroke();
+        ctxS.beginPath(); ctxS.moveTo(sPts[2].x+40*Math.cos(b1+(b2-b1)/4), sPts[2].y+40*Math.sin(b1+(b2-b1)/4)); ctxS.lineTo(sPts[2].x+50*Math.cos(b1+(b2-b1)/4), sPts[2].y+50*Math.sin(b1+(b2-b1)/4)); ctxS.stroke();
+        ctxS.beginPath(); ctxS.moveTo(sPts[2].x+40*Math.cos(b1+3*(b2-b1)/4), sPts[2].y+40*Math.sin(b1+3*(b2-b1)/4)); ctxS.lineTo(sPts[2].x+50*Math.cos(b1+3*(b2-b1)/4), sPts[2].y+50*Math.sin(b1+3*(b2-b1)/4)); ctxS.stroke();
+        
+        // Tia OI
+        ctxS.beginPath(); ctxS.moveTo(sPts[1].x, sPts[1].y); ctxS.lineTo(I.x, I.y); ctxS.strokeStyle='#9333ea'; ctxS.setLineDash([7,7]); ctxS.lineWidth=3; ctxS.stroke(); ctxS.setLineDash([]);
+
+        // Vuông góc
+        const drawP = (A,B, label) => {
+            let dx=B.x-A.x; let dy=B.y-A.y; let len=Math.hypot(dx,dy);
+            let udx=dx/len; let udy=dy/len; let t=((I.x-A.x)*dx+(I.y-A.y)*dy)/(len*len);
+            let Px=A.x+t*dx; let Py=A.y+t*dy;
+            ctxS.beginPath(); ctxS.moveTo(I.x, I.y); ctxS.lineTo(Px,Py); ctxS.strokeStyle='#ea580c'; ctxS.lineWidth=2; ctxS.stroke();
+            let size=14; let nx=Px-I.x; let ny=Py-I.y; let nl=Math.hypot(nx,ny); let unx=nx/nl; let uny=ny/nl;
+            ctxS.beginPath(); ctxS.moveTo(Px-udx*size, Py-udy*size); ctxS.lineTo(Px-udx*size-unx*size, Py-udy*size-uny*size); ctxS.lineTo(Px-unx*size, Py-uny*size); ctxS.stroke();
+            
+            ctxS.textAlign = "center"; ctxS.textBaseline = "middle";
+            ctxS.fillStyle = '#1e293b'; ctxS.font = "bold 20px Arial"; 
+            ctxS.fillText(label, Px + unx*22, Py + uny*22);
+            return {x:Px,y:Py};
+        };
+        drawP(sPts[0], sPts[1], 'K');
+        drawP(sPts[1], sPts[2], 'T');
+        let H = drawP(sPts[2], sPts[0], 'H'); 
+
+        // Ghi số đo
+        let dx = sPts[2].x - sPts[0].x; let dy = sPts[2].y - sPts[0].y;
+        let udx = dx / Math.hypot(dx,dy); let udy = dy / Math.hypot(dx,dy);
+        ctxS.fillStyle = '#ea580c'; ctxS.font = "bold 20px Arial";
+        ctxS.fillText("3 cm", (I.x + H.x)/2 - udx*20, (I.y + H.y)/2 - udy*20);
+
+        // Đỉnh
+        drawPointBase(ctxS, I, 'I', '#ef4444', false, 'center');
+        drawPointBase(ctxS, sPts[0], 'A', '#1e293b', true, 'top');
+        drawPointBase(ctxS, sPts[1], 'O', '#1e293b', true, 'bottom-left');
+        drawPointBase(ctxS, sPts[2], 'B', '#1e293b', true, 'bottom-right');
+        
+        ctxS.fillStyle = '#0f172a'; ctxS.font = "bold 22px Arial";
+        ctxS.fillText('M', Feet.Da.x + 20, Feet.Da.y + 25); 
+        ctxS.fillText('N', Feet.Dc.x - 25, Feet.Dc.y - 15);
+    }
+    
+    window.addEventListener('load', () => { setTimeout(() => { applyStageConfig(); drawChallengeCanvas(); }, 100); });
+    window.addEventListener('resize', () => { drawChallengeCanvas(); });
+
+    // --- LOGIC GỢI Ý VÀ LỜI GIẢI (HINT & EXPLANATION) ---
+    function showHint(qIdx) {
+        let hintBox = document.getElementById(`hint-box-${qIdx}`);
+        let hintData = drillData[qIdx - 1].hint;
+        if(hintBox.classList.contains('hidden')) {
+            hintBox.innerHTML = `<strong>💡 Gợi ý:</strong> ${hintData}`;
+            hintBox.classList.remove('hidden');
+        } else {
+            hintBox.classList.add('hidden');
+        }
+    }
+
+    function showExplanation(qIdx) {
+        let explBox = document.getElementById(`expl-box-${qIdx}`);
+        let explText = document.getElementById(`expl-text-${qIdx}`);
+        let btnHint = document.getElementById(`btn-hint-${qIdx}`);
+        let btnCheck = document.getElementById(`btn-chk-${qIdx}`);
+        
+        if(btnHint) btnHint.classList.add('hidden'); 
+        if(btnCheck) btnCheck.classList.add('hidden'); 
+        
+        if(explText) explText.innerHTML = drillData[qIdx - 1].expl;
+        if(explBox) explBox.classList.remove('hidden');
+        
+        if (window.MathJax && explBox) { MathJax.typesetPromise([explBox]); }
+    }
+
+    // --- LOGIC LUYỆN TẬP THẦN TỐC (Trạm 4) ---
+    function updateDrillUI() {
+        document.getElementById('header-score').innerText = score;
+        
+        for(let i=1; i<=5; i++) {
+            let box = document.getElementById(`drill-box-${i}`);
+            if(box) {
+                if(i === currentDrill && currentStage === 4) box.classList.remove('hidden');
+                else box.classList.add('hidden');
+            }
+            
+            // Restore answers and UI
+            let inputEl = document.getElementById(`q4_${i}`);
+            let btnCheck = document.getElementById(`btn-chk-${i}`);
+            let btnHint = document.getElementById(`btn-hint-${i}`);
+            let fbEl = document.getElementById(`fb-${i}`);
+            let explBox = document.getElementById(`expl-box-${i}`);
+            
+            if(!inputEl) continue;
+            
+            if(drillState[i].val) { inputEl.value = drillState[i].val; }
+            else { inputEl.value = ''; }
+            
+            if(drillState[i].done) {
+                inputEl.disabled = true;
+                if(btnCheck) btnCheck.classList.add('hidden');
+                if(btnHint) btnHint.classList.add('hidden');
+                
+                // Show explanation block which contains the 'Next' button
+                if(i === currentDrill) {
+                    showExplanation(i);
+                }
+                
+                if(drillState[i].passed) {
+                    inputEl.classList.add('success'); inputEl.classList.remove('error');
+                    if(fbEl) {
+                        fbEl.innerHTML = `✅ Chính xác!`;
+                        fbEl.className = "font-bold text-sm text-green-600";
+                    }
+                } else {
+                    inputEl.classList.add('error'); inputEl.classList.remove('success');
+                    if(fbEl) {
+                        fbEl.innerHTML = `❌ Đáp án đúng là ${drillData[i-1].ans}`;
+                        fbEl.className = "font-bold text-sm text-red-600";
+                    }
+                }
+            } else {
+                inputEl.disabled = false;
+                inputEl.classList.remove('success', 'error');
+                if(btnCheck) btnCheck.classList.remove('hidden');
+                if(btnHint) btnHint.classList.remove('hidden');
+                if(explBox) explBox.classList.add('hidden'); // Giấu lời giải nếu chưa done
+                
+                if(drillState[i].attempts === 1) {
+                    if(fbEl) {
+                        fbEl.innerHTML = `❌ Sai rồi, em làm lại nhé!`;
+                        fbEl.className = "font-bold text-sm text-orange-600";
+                    }
+                } else {
+                    if(fbEl) fbEl.innerHTML = "";
+                }
+            }
+        }
+        
+        if(currentDrill > 5 || currentStage > 4) {
+            let drillDone = document.getElementById('drill-done');
+            if(drillDone) drillDone.classList.remove('hidden');
+            let box5 = document.getElementById(`drill-box-5`);
+            if(box5) box5.classList.add('hidden');
+        } else {
+            let drillDone = document.getElementById('drill-done');
+            if(drillDone) drillDone.classList.add('hidden');
+        }
+        setTimeout(renderAllDrillCanvases, 100);
+    }
+
+    function checkDrill(qIdx) {
+        let inputEl = document.getElementById(`q4_${qIdx}`);
+        let val = inputEl.value.trim();
+        let expected = drillData[qIdx - 1].ans;
+        
+        if (!val) { alert("Em hãy nhập đáp án trước khi kiểm tra nhé."); return; }
+        
+        drillState[qIdx].val = val;
+
+        if (val === expected) {
+            let pts = (drillState[qIdx].attempts === 0) ? 5 : 3;
+            updateScore(pts);
+            drillState[qIdx].done = true;
+            drillState[qIdx].passed = true;
+        } else {
+            updateScore(-2);
+            drillState[qIdx].attempts++;
+            if (drillState[qIdx].attempts >= 2) {
+                drillState[qIdx].done = true;
+                drillState[qIdx].passed = false;
+            }
+        }
+        
+        localStorage.setItem('lt_drill_state', JSON.stringify(drillState));
+        updateDrillUI();
+    }
+
+    function nextDrill(qIdx) {
+        currentDrill = qIdx + 1;
+        localStorage.setItem('lt_drill_curr', currentDrill.toString());
+        updateDrillUI();
+    }
+
+    function goToChallenge() {
+        localStorage.setItem('lt_stage', '5'); 
+        currentStage = 5; 
+        applyStageConfig();
+    }
+
+
+    // --- GAME LOGIC GÓC CHINH PHỤC ---
+    function pickWord(stageId, word) {
+        let sData = slotData[stageId]; let emptyIdx = sData.slots.indexOf('');
+        if(emptyIdx !== -1) { 
+            sData.slots[emptyIdx] = word; updateSlotsUI(stageId); 
+            localStorage.setItem(`lt_temp_slots_${stageId}`, JSON.stringify(sData.slots));
+        }
+    }
+    function clearSlot(stageId, slotIdx) {
+        if(currentStage > 6) return;
+        slotData[stageId].slots[slotIdx] = ''; updateSlotsUI(stageId); document.getElementById(`err5`).classList.add('hidden');
+        localStorage.setItem(`lt_temp_slots_${stageId}`, JSON.stringify(slotData[stageId].slots));
+    }
+    function updateSlotsUI(stageId) {
+        let sData = slotData[stageId];
+        for(let i=0; i<sData.slots.length; i++) {
+            let el = document.getElementById(`s${stageId}_slot${i}`);
+            if(!el) continue;
+            if(sData.slots[i] !== '') { el.innerText = sData.slots[i]; } else { el.innerText = '...'; }
+            el.classList.remove('error', 'success'); 
+        }
+    }
+
+    function saveStage4Temp() {
+        let ans = [];
+        for(let i=1; i<=5; i++) {
+            let el = document.getElementById(`q4_${i}`);
+            ans.push(el ? el.value : '');
+        }
+        localStorage.setItem('lt_temp_stage4_ans', JSON.stringify(ans));
+    }
+
+    function applyStageConfig() {
+        document.querySelectorAll('.stage-card').forEach(el => el.classList.remove('active'));
+        let progressNum = 50; let stageTxt = 'Phần 1/2';
+        if(currentStage >= 5) { progressNum = 100; stageTxt = 'Góc Chinh Phục'; }
+
+        document.getElementById('progress-bar').style.width = `${progressNum}%`; document.getElementById('stage-text').innerText = stageTxt;
+
+        // Trạm 5
+        let saved5 = localStorage.getItem('lt_slots_5') || localStorage.getItem('lt_temp_slots_5');
+        if(saved5) {
+            slotData[5].slots = JSON.parse(saved5); updateSlotsUI(5);
+            if(currentStage >= 6 || localStorage.getItem('lt_map_done')) {
+                slotData[5].slots.forEach((_, i) => {
+                    let el = document.getElementById(`s5_slot${i}`);
+                    if(el) el.classList.add('success');
+                });
+            }
+        }
+
+        if (currentStage === 4) {
+            let st4 = document.getElementById('stage4');
+            if(st4) st4.classList.add('active');
+            updateDrillUI();
+        } else if (currentStage >= 5) {
+            let stC = document.getElementById('stageChallenge');
+            if(stC) stC.classList.add('active');
+            setTimeout(() => { drawChallengeCanvas(); window.dispatchEvent(new Event('resize')); }, 300);
+            
+            if (!sortableInst) {
+                const listEl = document.getElementById('sortable-list');
+                if (listEl) {
+                    populateSortableList();
+                    sortableInst = new Sortable(listEl, { 
+                        animation: 150, ghostClass: 'sort-ghost', handle: '.sort-item',
+                        onEnd: function() {
+                            if(currentStage > 6) return;
+                            const targetList = [...document.getElementById('sortable-list').children].map(el => el.id);
+                            localStorage.setItem('lt_temp_order', JSON.stringify(targetList));
+                        }
+                    });
+                }
+            }
+            
+            if(currentStage >= 6 || localStorage.getItem('lt_map_done')) {
+                let p2 = document.getElementById('part2-sorting');
+                if(p2) {
+                    p2.classList.remove('hidden');
+                    p2.classList.remove('opacity-0');
+                }
+                let btnMap = document.getElementById('btn-check-map');
+                if(btnMap) btnMap.classList.add('hidden');
+            }
+
+            if(currentStage > 6 || localStorage.getItem('lt_sort_done')) {
+                renderCorrectOrder(); 
+                showFinalResult();
+            }
+        }
+        
+        document.getElementById('header-score').innerText = score;
+        document.getElementById('learning-panel').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function checkChallengeMap() {
+        let sData = slotData[5];
+        if(sData.slots.includes('')) { alert("Vui lòng hoàn thành sơ đồ suy ngược."); return; }
+
+        let isCorrect = true;
+        for(let i=0; i<sData.slots.length; i++) {
+            let el = document.getElementById(`s5_slot${i}`);
+            if(!el) continue;
+            let checkVal = sData.slots[i].toLowerCase().trim();
+            if(checkVal === sData.expected[i] || (checkVal === '45°' && sData.expected[i] === '45°')) { 
+                el.classList.add('success'); el.classList.remove('error'); 
+            } else { el.classList.add('error'); el.classList.remove('success'); isCorrect = false; }
+        }
+        let errEl = document.getElementById(`err5`);
+        if(isCorrect) {
+            if(errEl) errEl.classList.add('hidden'); 
+            let btnMap = document.getElementById('btn-check-map');
+            if(btnMap) btnMap.classList.add('hidden');
+            localStorage.setItem(`lt_slots_5`, JSON.stringify(sData.slots)); 
+            
+            if(!localStorage.getItem('lt_map_done')) {
+                updateScore(30);
+                localStorage.setItem('lt_map_done', 'true');
+            }
+            
+            let p2 = document.getElementById('part2-sorting');
+            if(p2) {
+                p2.classList.remove('hidden');
+                setTimeout(() => { p2.classList.remove('opacity-0'); }, 50);
+            }
+            
+            if (!sortableInst) {
+                const listEl = document.getElementById('sortable-list');
+                if(listEl) {
+                    populateSortableList();
+                    sortableInst = new Sortable(listEl, { animation: 150, ghostClass: 'sort-ghost', handle: '.sort-item' });
+                }
+            }
+        } else { if(errEl) errEl.classList.remove('hidden'); }
+    }
+
+    function populateSortableList() {
+        const sourceList = document.getElementById('sortable-list');
+        if(!sourceList) return;
+        sourceList.innerHTML = '';
+        let tempOrder = localStorage.getItem('lt_temp_order');
+        let keysToRender = tempOrder ? JSON.parse(tempOrder) : Object.keys(sortStatements);
+
+        keysToRender.forEach(key => {
+            const item = document.createElement('div');
+            item.className = 'sort-item'; item.id = key;
+            item.innerHTML = `<span class="drag-handle text-slate-400">☰</span><div class="flex-grow">${sortStatements[key]}</div>`;
+            sourceList.appendChild(item);
+        });
+        if (window.MathJax) { MathJax.typesetPromise([sourceList]); }
+    }
+
+    function checkFinalChallenge() {
+        if (!sortableInst) return;
+        const listEl = document.getElementById('sortable-list');
+        if(!listEl) return;
+        const items = [...listEl.querySelectorAll('.sort-item')];
+        const currentOrderIds = items.map(item => item.id);
+        
+        let isCorrect = (JSON.stringify(currentOrderIds) === JSON.stringify(validOrder1)) ||
+                        (JSON.stringify(currentOrderIds) === JSON.stringify(validOrder2));
+                        
+        if(isCorrect) {
+            let err6 = document.getElementById('err6');
+            if(err6) err6.classList.add('hidden');
+            localStorage.setItem('lt_stage', '7'); currentStage = 7;
+            localStorage.setItem('lt_order', JSON.stringify(currentOrderIds));
+            
+            if(!localStorage.getItem('lt_sort_done')) {
+                updateScore(20);
+                localStorage.setItem('lt_sort_done', 'true');
+            }
+            
+            renderCorrectOrder();
+            showFinalResult();
+        } else { 
+            let err6 = document.getElementById('err6');
+            if(err6) err6.classList.remove('hidden'); 
+        }
+    }
+
+    function renderCorrectOrder() {
+        let saved = localStorage.getItem('lt_order');
+        if(saved) {
+            let order = JSON.parse(saved);
+            const listEl = document.getElementById('sortable-list');
+            if(!listEl) return;
+            listEl.innerHTML = '';
+            order.forEach(id => { 
+                const item = document.createElement('div');
+                item.className = 'sort-item !cursor-default !shadow-none border-blue-200 bg-blue-50/30';
+                item.id = id;
+                item.innerHTML = `<span class="text-blue-500 mr-2 text-lg">✔</span><div class="flex-grow font-medium text-blue-900">${sortStatements[id]}</div>`;
+                listEl.appendChild(item);
+            });
+            if (window.MathJax) { MathJax.typesetPromise([listEl]); }
+            
+            let btnFinal = document.getElementById('btn-submit-final');
+            if(btnFinal) btnFinal.classList.add('hidden');
+            let btnMap = document.getElementById('btn-check-map');
+            if(btnMap) btnMap.classList.add('hidden');
+            if(sortableInst) sortableInst.option("disabled", true);
+        }
+    }
+
+    function showFinalResult() {
+        let successFinal = document.getElementById('success-final');
+        if(successFinal) successFinal.classList.remove('hidden');
+        
+        let bonusBadge = document.getElementById('bonus-badge');
+        if(score >= 60 && bonusBadge) {
+            bonusBadge.innerHTML = `<div class="inline-block bg-yellow-400 text-yellow-900 font-extrabold px-6 py-3 rounded-full shadow-lg border-4 border-yellow-500 animate-bounce text-xl mt-4">🎁 THƯỞNG 1 ĐIỂM CỘNG (1+) 🎁</div>`;
+            bonusBadge.classList.remove('hidden');
+        }
+    }
+
+    function resetProgress() {
+        localStorage.removeItem('lt_stage');
+        localStorage.removeItem('lt_score');
+        localStorage.removeItem('lt_drill_curr');
+        localStorage.removeItem('lt_drill_state');
+        localStorage.removeItem('lt_slots_5');
+        localStorage.removeItem('lt_temp_slots_5');
+        localStorage.removeItem('lt_order');
+        localStorage.removeItem('lt_temp_order');
+        localStorage.removeItem('lt_map_done');
+        localStorage.removeItem('lt_sort_done');
+        
+        score = 0; currentStage = 4; currentDrill = 1;
+        drillState = {};
+        for(let i=1; i<=5; i++) { drillState[i] = { done: false, attempts: 0, val: '', passed: false }; }
+        
+        slotData = {
+            5: { slots: ['', '', '', '', ''], expected: ['45°', '3 cm', 'góc aob', 'cách đều', 'đường phân giác'] }
+        };
+        updateSlotsUI(5);
+        let btnMap = document.getElementById('btn-check-map');
+        if(btnMap) btnMap.classList.remove('hidden');
+
+        for(let i=1; i<=5; i++) {
+            let input = document.getElementById(`q4_${i}`);
+            if(input) { input.value = ''; input.classList.remove('success', 'error'); input.disabled = false; }
+            let fb = document.getElementById(`fb-${i}`);
+            if(fb) fb.innerHTML = '';
+            let expl = document.getElementById(`expl-box-${i}`);
+            if(expl) expl.classList.add('hidden');
+            let hint = document.getElementById(`hint-box-${i}`);
+            if(hint) hint.classList.add('hidden');
+        }
+
+        ['err4', 'err5', 'err6', 'success-final', 'bonus-badge', 'part2-sorting'].forEach(id => {
+            let el = document.getElementById(id);
+            if(el) { el.classList.add('hidden'); if(id === 'part2-sorting') el.classList.add('opacity-0'); }
+        });
+        
+        if(sortableInst) { sortableInst.option("disabled", false); populateSortableList(); }
+        let btnFinal = document.getElementById('btn-submit-final');
+        if(btnFinal) btnFinal.classList.remove('hidden');
+
+        applyStageConfig();
+    }
+
+    window.addEventListener('load', () => { setTimeout(applyStageConfig, 200); });
+</script>
+</body>
+</html>
