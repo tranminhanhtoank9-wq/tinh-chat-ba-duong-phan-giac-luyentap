@@ -12,6 +12,8 @@
     <script>window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] } };</script>
     <!-- Confetti JS -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Sortable JS -->
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
     
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; overflow: hidden; margin: 0; padding: 0; transition: background 1.5s ease; }
@@ -32,40 +34,92 @@
         .cloud3::before { width: 40px; height: 40px; top: -20px; left: 15px; } .cloud3::after { width: 60px; height: 60px; top: -30px; right: 10px; }
         @keyframes floatClouds { 0% { transform: translateX(-200px); } 100% { transform: translateX(110vw); } }
 
-        /* ================= THEME VŨ TRỤ ================= */
-        .theme-space { background-color: #020617; background-image: radial-gradient(circle at 15% 50%, rgba(56, 189, 248, 0.1), transparent 25%), radial-gradient(circle at 85% 30%, rgba(168, 85, 247, 0.1), transparent 25%); color: #f1f5f9; }
-        .stars { display: none; }
-        .theme-space .stars { display: block; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background-image: radial-gradient(2px 2px at 20px 30px, #ffffff, rgba(0,0,0,0)), radial-gradient(2px 2px at 40px 70px, #ffffff, rgba(0,0,0,0)), radial-gradient(2px 2px at 50px 160px, #ffffff, rgba(0,0,0,0)), radial-gradient(2px 2px at 90px 40px, #ffffff, rgba(0,0,0,0)), radial-gradient(2px 2px at 130px 80px, #ffffff, rgba(0,0,0,0)), radial-gradient(2px 2px at 160px 120px, #ffffff, rgba(0,0,0,0)); background-repeat: repeat; background-size: 200px 200px; animation: stars 100s linear infinite; opacity: 0.5; pointer-events: none; z-index: 0; }
+        /* ================= THEME VŨ TRỤ (NGÂN HÀ) ================= */
+        .theme-space { background-color: #0b0914; color: #f1f5f9; }
+        
+        #space-env { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; z-index: 0; }
+        
+        /* Tinh vân (Nebula) */
+        .galaxy-nebula {
+            position: absolute; width: 200vw; height: 200vh; top: -50vh; left: -50vw;
+            background-image: 
+                radial-gradient(ellipse at 30% 40%, rgba(139, 92, 246, 0.15) 0%, transparent 50%), /* Tím */
+                radial-gradient(ellipse at 70% 60%, rgba(14, 165, 233, 0.15) 0%, transparent 50%), /* Xanh Cyan */
+                radial-gradient(ellipse at 50% 20%, rgba(225, 29, 72, 0.1) 0%, transparent 40%);  /* Hồng */
+            animation: cosmicDrift 30s ease-in-out infinite alternate;
+        }
+        @keyframes cosmicDrift { 0% { transform: rotate(0deg) scale(1); } 100% { transform: rotate(5deg) scale(1.1); } }
 
-        /* Khung UI */
+        /* Các tầng sao tạo chiều sâu 3D */
+        .star-layer { position: absolute; inset: 0; width: 100%; height: 200%; }
+        .layer-1 { background-image: radial-gradient(1px 1px at 20px 30px, #fff, transparent), radial-gradient(1px 1px at 40px 70px, #fff, transparent), radial-gradient(1px 1px at 90px 40px, #fff, transparent); background-size: 150px 150px; animation: spacePan 100s linear infinite; opacity: 0.8; }
+        .layer-2 { background-image: radial-gradient(2px 2px at 50px 160px, rgba(255,255,255,0.8), transparent), radial-gradient(1.5px 1.5px at 130px 80px, rgba(14,165,233,0.8), transparent); background-size: 250px 250px; animation: spacePan 70s linear infinite; opacity: 0.6; }
+        .layer-3 { background-image: radial-gradient(3px 3px at 160px 120px, rgba(255,255,255,0.9), transparent), radial-gradient(2px 2px at 200px 250px, rgba(236,72,153,0.8), transparent); background-size: 400px 400px; animation: spacePan 40s linear infinite; opacity: 0.4; }
+        @keyframes spacePan { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+
+        /* Mưa sao băng */
+        .shooting-star {
+            position: absolute; width: 150px; height: 2px;
+            background: linear-gradient(to right, rgba(255,255,255,0), rgba(255,255,255,1));
+            transform: rotate(-45deg); opacity: 0; z-index: 1;
+            animation: shoot 8s infinite;
+        }
+        @keyframes shoot {
+            0% { transform: translateX(0) translateY(0) rotate(-45deg); opacity: 1; width: 0; }
+            5% { width: 150px; }
+            15% { transform: translateX(-400px) translateY(400px) rotate(-45deg); opacity: 0; }
+            100% { opacity: 0; }
+        }
+
+        /* ================= UI ELEMENTS ================= */
         .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 1rem; box-shadow: 0 10px 30px rgba(0,0,0,0.1); z-index: 10; position: relative; transition: all 1s ease; }
-        .theme-space .glass-card { background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(6, 182, 212, 0.5); box-shadow: 0 0 15px rgba(6, 182, 212, 0.2); }
+        .theme-space .glass-card { 
+            background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(16px);
+            border: 1px solid rgba(34, 211, 238, 0.3); /* Viền Cyan */
+            box-shadow: 0 0 20px rgba(34, 211, 238, 0.1), inset 0 0 15px rgba(139, 92, 246, 0.1); /* Sáng viền và trong */
+        }
         .header-glass { background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); color: #1e40af; border-bottom: 2px solid #bfdbfe;}
-        .theme-space .header-glass { background: rgba(15,23,42,0.95); color: #22d3ee; border-bottom: 2px solid #0f766e; }
+        .theme-space .header-glass { background: rgba(2, 6, 23, 0.85); color: #22d3ee; border-bottom: 2px solid rgba(34, 211, 238, 0.4); box-shadow: 0 4px 20px rgba(34,211,238,0.15); }
 
         /* Form Inputs & Buttons */
         .scifi-input { width: 100%; max-width: 150px; background: #f8fafc; border: 2px solid #cbd5e1; color: #0f172a; font-size: 1.25rem; text-align: center; padding: 0.5rem; border-radius: 0.5rem; transition: all 0.3s; outline: none; font-weight: bold; }
-        .theme-space .scifi-input { background: rgba(15, 23, 42, 0.9); border-color: #334155; color: #67e8f9; }
+        .theme-space .scifi-input { background: rgba(2, 6, 23, 0.7); border-color: #475569; color: #38bdf8; box-shadow: inset 0 0 10px rgba(0,0,0,0.5); }
         .scifi-input:focus { border-color: #3b82f6; box-shadow: 0 0 10px rgba(59, 130, 246, 0.3); }
-        .theme-space .scifi-input:focus { border-color: #06b6d4; box-shadow: 0 0 15px rgba(6, 182, 212, 0.4); }
+        .theme-space .scifi-input:focus { border-color: #22d3ee; box-shadow: 0 0 15px rgba(34, 211, 238, 0.5); }
         
+        .fillblank-select { display: inline-block; background: #f1f5f9; border: 2px dashed #3b82f6; color: #1d4ed8; font-weight: bold; padding: 0.2rem 0.5rem; border-radius: 0.5rem; outline: none; cursor: pointer; transition: all 0.2s; font-size: 1rem; appearance: auto;}
+        .theme-space .fillblank-select { background: rgba(30,41,59,0.8); border-color: #0ea5e9; color: #38bdf8; }
+        .fillblank-select:focus { border-style: solid; box-shadow: 0 0 8px rgba(59,130,246,0.5); }
+
         .btn-primary { background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: white; font-weight: bold; border-radius: 0.5rem; text-transform: uppercase; letter-spacing: 1px; transition: all 0.3s; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3); }
         .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(37, 99, 235, 0.4); filter: brightness(1.1);}
-        .theme-space .btn-primary { background: linear-gradient(135deg, #0284c7, #4338ca); box-shadow: 0 0 15px rgba(6, 182, 212, 0.4); }
+        .theme-space .btn-primary { background: linear-gradient(135deg, #0284c7, #6d28d9); box-shadow: 0 0 15px rgba(139, 92, 246, 0.5); border: 1px solid rgba(167, 139, 250, 0.5); }
+        .theme-space .btn-primary:hover { box-shadow: 0 0 25px rgba(139, 92, 246, 0.8); }
         .btn-primary:disabled { opacity: 0.5; pointer-events: none; filter: grayscale(1); }
 
         /* MCQ Options */
         .mcq-option { background: #f8fafc; border: 2px solid #cbd5e1; color: #1e293b; padding: 1rem; border-radius: 0.75rem; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; font-weight: 600;}
         .mcq-option:hover { border-color: #3b82f6; background: #eff6ff; }
         .mcq-option.selected { border-color: #2563eb; background: #dbeafe; box-shadow: 0 0 10px rgba(37, 99, 235, 0.2); }
-        .theme-space .mcq-option { background: rgba(30, 41, 59, 0.9); border-color: #475569; color: #f8fafc; }
-        .theme-space .mcq-option:hover { border-color: #0ea5e9; background: rgba(14, 165, 233, 0.15); }
-        .theme-space .mcq-option.selected { border-color: #22d3ee; background: rgba(34, 211, 238, 0.2); box-shadow: 0 0 15px rgba(34, 211, 238, 0.4); }
+        .theme-space .mcq-option { background: rgba(30, 41, 59, 0.7); border-color: #475569; color: #e2e8f0; }
+        .theme-space .mcq-option:hover { border-color: #38bdf8; background: rgba(56, 189, 248, 0.15); }
+        .theme-space .mcq-option.selected { border-color: #22d3ee; background: rgba(34, 211, 238, 0.2); box-shadow: 0 0 15px rgba(34, 211, 238, 0.4); text-shadow: 0 0 5px rgba(255,255,255,0.5); }
+
+        /* Matching Drag & Drop */
+        .match-col { display: flex; flex-direction: column; gap: 0.75rem; width: 50%; }
+        .match-item-static { background: #e0f2fe; border: 2px solid #7dd3fc; color: #0369a1; padding: 0.75rem; border-radius: 0.5rem; font-weight: bold; text-align: center; height: 100%; display: flex; align-items: center; justify-content: center;}
+        .theme-space .match-item-static { background: rgba(14, 165, 233, 0.15); border-color: #0ea5e9; color: #7dd3fc; }
+        
+        .match-item-drag { background: #ffffff; border: 2px dashed #cbd5e1; color: #334155; padding: 0.75rem; border-radius: 0.5rem; cursor: grab; font-weight: 600; text-align: center; display: flex; align-items: center; justify-content: center; gap: 0.5rem; height: 100%; transition: all 0.2s;}
+        .theme-space .match-item-drag { background: rgba(15, 23, 42, 0.8); border-color: #64748b; color: #f8fafc; }
+        .match-item-drag:hover { border-style: solid; border-color: #3b82f6; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .theme-space .match-item-drag:hover { border-color: #22d3ee; box-shadow: 0 0 10px rgba(34,211,238,0.3); }
+        .match-item-drag:active { cursor: grabbing; }
+        .sortable-ghost { opacity: 0.4; }
 
         /* Animations */
         @keyframes scoreBump { 0% { transform: scale(1); } 50% { transform: scale(1.4); color: #22c55e; } 100% { transform: scale(1); } }
         @keyframes scoreDrop { 0% { transform: scale(1); } 50% { transform: scale(1.4); color: #ef4444; } 100% { transform: scale(1); } }
-        
         .timer-warning { animation: pulseRed 1s infinite alternate; color: #ef4444 !important; text-shadow: 0 0 10px rgba(239,68,68,0.8); }
         @keyframes pulseRed { 0% { transform: scale(1); } 100% { transform: scale(1.1); } }
 
@@ -87,6 +141,8 @@
         ::-webkit-scrollbar { width: 8px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+        
+        canvas { touch-action: none; }
     </style>
 </head>
 <body class="theme-earth h-screen w-screen flex flex-col" id="main-body">
@@ -101,8 +157,16 @@
         </div>
     </div>
     
-    <!-- Trang trí Vũ trụ -->
-    <div class="stars"></div>
+    <!-- Trang trí Vũ trụ (Dải ngân hà) -->
+    <div id="space-env" class="hidden">
+        <div class="galaxy-nebula"></div>
+        <div class="star-layer layer-1"></div>
+        <div class="star-layer layer-2"></div>
+        <div class="star-layer layer-3"></div>
+        <div class="shooting-star" style="top: 10%; right: 20%; animation-delay: 2s;"></div>
+        <div class="shooting-star" style="top: 30%; left: 10%; animation-delay: 5s;"></div>
+        <div class="shooting-star" style="top: 60%; right: 30%; animation-delay: 8s;"></div>
+    </div>
 
     <!-- HEADER -->
     <header class="header-glass px-3 md:px-5 py-3 z-30 relative flex justify-between items-center h-16 shadow-md transition-colors duration-1000">
@@ -111,11 +175,9 @@
             HỌC VIỆN KHÔNG GIAN
         </h1>
         <div class="flex items-center gap-2 md:gap-4">
-            <!-- Tên Phi hành gia -->
             <div class="hidden lg:block font-bold text-sm md:text-base">
                 👨‍🚀 <span id="header-name" class="ml-1 font-black">---</span>
             </div>
-            <!-- Bộ đếm thời gian -->
             <div class="bg-slate-800 text-white px-3 md:px-4 py-1 md:py-1.5 rounded-lg font-mono font-bold border border-slate-600 flex items-center shadow-inner">
                 ⏱️ <span id="header-time" class="ml-1 md:ml-2 text-lg tracking-widest">05:00</span>
             </div>
@@ -136,20 +198,19 @@
                 </div>
                 <h2 class="text-2xl md:text-3xl font-black mb-6 text-center text-blue-900" id="start-heading">HÀNH TRÌNH TOÁN HỌC</h2>
                 
-                <!-- Bảng Luật chơi dạng Grid trực quan -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full mb-8">
                     <div class="bg-blue-50/90 border border-blue-200 p-4 rounded-xl shadow-sm flex items-start gap-3">
                         <div class="text-3xl">⏱️</div>
                         <div>
                             <h4 class="font-bold text-blue-900 text-base">Mục tiêu & Thời gian</h4>
-                            <p class="text-xs md:text-sm text-slate-700 leading-snug">Hoàn thành <strong>10 câu hỏi</strong> trong tối đa <strong>5 phút</strong>. Đạt từ 40 điểm trở lên để nhận thưởng 1 điểm cộng (1+).</p>
+                            <p class="text-xs md:text-sm text-slate-700 leading-snug">Hoàn thành <strong>10 Nhiệm vụ</strong> đa dạng (Trắc nghiệm, Điền khuyết, Ghép nối) trong <strong>5 phút</strong>.</p>
                         </div>
                     </div>
                     <div class="bg-blue-50/90 border border-blue-200 p-4 rounded-xl shadow-sm flex items-start gap-3">
                         <div class="text-3xl">🌌</div>
                         <div>
                             <h4 class="font-bold text-blue-900 text-base">Hành trình 2 Chặng</h4>
-                            <p class="text-xs md:text-sm text-slate-700 leading-snug"><strong>Chặng 1:</strong> 5 câu Phân giác (Mặt đất).<br><strong>Chặng 2:</strong> 5 câu Tổng hợp (Phóng lên Vũ trụ).</p>
+                            <p class="text-xs md:text-sm text-slate-700 leading-snug"><strong>Chặng 1:</strong> Tính toán Phân giác (Mặt đất).<br><strong>Chặng 2:</strong> Lý thuyết Tổng hợp (Vũ trụ).</p>
                         </div>
                     </div>
                     <div class="bg-blue-50/90 border border-blue-200 p-4 rounded-xl shadow-sm flex items-start gap-3">
@@ -160,10 +221,10 @@
                         </div>
                     </div>
                     <div class="bg-blue-50/90 border border-blue-200 p-4 rounded-xl shadow-sm flex items-start gap-3">
-                        <div class="text-3xl">🔄</div>
+                        <div class="text-3xl">🎖️</div>
                         <div>
-                            <h4 class="font-bold text-blue-900 text-base">Cơ chế Hồi sinh</h4>
-                            <p class="text-xs md:text-sm text-slate-700 leading-snug">Khi trả lời sai, hệ thống sẽ thay đổi số liệu/đáp án để em làm lại. Tối đa 2 lần thử cho mỗi câu.</p>
+                            <h4 class="font-bold text-blue-900 text-base">Hệ thống Xếp hạng</h4>
+                            <p class="text-xs md:text-sm text-slate-700 leading-snug">Cấp độ: S (Xuất sắc), A (Giỏi), B (Khá), C (Cố gắng). Đạt Hạng S (>= 40đ) sẽ nhận thưởng 1+.</p>
                         </div>
                     </div>
                 </div>
@@ -176,95 +237,57 @@
         </div>
 
         <!-- MÀN HÌNH 2: CÂU HỎI -->
-        <div id="screen-game" class="w-full max-w-5xl hidden flex-col h-full pb-10">
+        <div id="screen-game" class="w-full max-w-5xl hidden flex-col h-full pb-4">
             <!-- Progress Bar -->
-            <div class="mb-4 flex flex-col w-full bg-white/70 backdrop-blur rounded-lg p-3 border border-slate-300 transition-all" id="progress-container">
+            <div class="mb-3 flex flex-col w-full bg-white/70 backdrop-blur rounded-lg p-2 md:p-3 border border-slate-300 transition-all" id="progress-container">
                 <div class="flex justify-between text-sm font-bold text-blue-800 mb-2 transition-colors" id="progress-text-color">
                     <span id="q-counter">Nhiệm vụ: 1 / 10</span>
-                    <span id="q-topic">Chặng 1: Phân Giác</span>
+                    <span id="q-topic">Chặng 1: Tính toán</span>
                 </div>
-                <div class="w-full h-3 bg-slate-300 rounded-full overflow-hidden border border-slate-400">
+                <div class="w-full h-2.5 bg-slate-300 rounded-full overflow-hidden border border-slate-400">
                     <div id="q-progress" class="h-full bg-blue-500 transition-all duration-300" style="width: 0%"></div>
                 </div>
             </div>
 
             <!-- Question Card -->
-            <div class="glass-card p-5 md:p-8 w-full flex-grow flex flex-col">
-                <div class="flex flex-col lg:flex-row gap-6 mb-6">
+            <div class="glass-card p-4 md:p-6 w-full flex-grow flex flex-col transition-all" id="q-content-wrapper">
+                <div class="flex flex-col lg:flex-row gap-4 mb-4 h-full" id="q-split-container">
+                    
                     <!-- Khung Câu hỏi & Đáp án -->
-                    <div class="w-full lg:w-3/5 flex flex-col">
-                        <div id="question-text" class="text-lg md:text-xl font-medium leading-relaxed mb-6">
+                    <div class="w-full lg:w-3/5 flex flex-col h-full" id="q-left-col">
+                        <div id="question-text" class="text-base md:text-lg font-medium leading-relaxed mb-4">
                             <!-- Nội dung -->
                         </div>
 
-                        <!-- Vùng Trả lời -->
-                        <div id="answer-area" class="w-full flex flex-col sm:flex-row items-start sm:items-center justify-start gap-4 mb-2">
-                            <!-- Input -->
+                        <!-- Vùng Trả lời đa dạng -->
+                        <div id="answer-area" class="w-full mb-2 flex-grow">
+                            <!-- Được render bằng JS -->
                         </div>
                     </div>
                     
-                    <!-- Khung Vẽ Hình Minh Họa (Canvas) -->
-                    <div class="w-full lg:w-2/5 aspect-[4/3] bg-white rounded-xl shadow-inner border-2 border-slate-200 shrink-0 relative flex items-center justify-center overflow-hidden transition-all" id="canvas-wrapper">
+                    <!-- Khung Vẽ Hình Minh Họa -->
+                    <div class="w-full lg:w-2/5 h-[180px] md:h-[220px] lg:h-auto bg-white rounded-xl shadow-inner border-2 border-slate-200 shrink-0 relative flex items-center justify-center overflow-hidden transition-all" id="canvas-wrapper">
                         <canvas id="qCanvas" class="w-full h-full absolute inset-0"></canvas>
                     </div>
                 </div>
 
                 <!-- Vùng Phản hồi -->
-                <div id="feedback-area" class="hidden rounded-lg p-4 font-bold text-center border mt-2 text-base md:text-lg">
+                <div id="feedback-area" class="hidden rounded-lg p-3 font-bold text-center border mt-2 text-sm md:text-base">
                 </div>
 
                 <!-- Vùng Thao tác -->
-                <div class="mt-auto pt-6 border-t border-slate-300 border-opacity-30 flex flex-col sm:flex-row gap-4 items-center justify-between transition-colors" id="action-border">
+                <div class="mt-4 pt-4 border-t border-slate-300 border-opacity-30 flex flex-col sm:flex-row gap-4 items-center justify-between transition-colors shrink-0" id="action-border">
                     <div id="attempt-info" class="text-sm font-semibold opacity-70">
                         Lượt thử: <span id="attempt-num" class="font-bold text-lg text-blue-600">1</span>/2
                     </div>
-                    <button id="btn-action" onclick="checkAnswer()" class="btn-primary px-8 py-3 w-full sm:w-auto shadow-lg">KIỂM TRA ĐÁP ÁN</button>
+                    <button id="btn-action" onclick="checkAnswer()" class="btn-primary px-8 py-2.5 w-full sm:w-auto shadow-lg">KIỂM TRA ĐÁP ÁN</button>
                 </div>
             </div>
         </div>
 
         <!-- MÀN HÌNH 3: CHỨNG NHẬN -->
         <div id="screen-cert" class="w-full max-w-4xl hidden mt-4">
-            <div class="glass-card border-2 border-yellow-400 p-2 shadow-[0_0_40px_rgba(234,179,8,0.3)] bg-slate-900/90">
-                <div class="border border-dashed border-yellow-500/50 rounded-xl p-8 md:p-12 text-center relative">
-                    <!-- Con dấu -->
-                    <div class="absolute top-4 right-4 md:top-8 md:right-8 w-20 h-20 md:w-24 md:h-24 border-4 border-yellow-500 rounded-full flex flex-col items-center justify-center transform rotate-12 opacity-90 shadow-lg bg-slate-900">
-                        <span class="text-[0.55rem] md:text-[0.6rem] font-black text-yellow-500 tracking-widest uppercase">Certified</span>
-                        <span class="text-xl">🌟</span>
-                    </div>
-
-                    <h2 class="text-xl md:text-2xl font-bold text-slate-300 tracking-widest uppercase mb-2">Học Viện Không Gian</h2>
-                    <h1 class="text-3xl md:text-5xl font-black text-cyan-400 my-4 uppercase tracking-wider" id="cert-name">TÊN HỌC SINH</h1>
-                    <p class="text-base md:text-lg text-slate-300 mb-8">Đã hoàn thành xuất sắc Chương trình Huấn luyện: <br><strong class="text-white text-xl">Các Đường Đồng Quy Trong Tam Giác</strong></p>
-                    
-                    <div class="flex flex-col md:flex-row justify-center gap-4 md:gap-10 mb-8">
-                        <div class="bg-slate-800 rounded-xl p-5 border border-slate-600 min-w-[160px] shadow-inner">
-                            <p class="text-xs text-slate-400 uppercase tracking-widest mb-1 font-bold">Tổng điểm</p>
-                            <p class="text-5xl font-black text-yellow-400 drop-shadow-[0_0_10px_rgba(250,204,21,0.5)]"><span id="cert-score">0</span><span class="text-2xl text-slate-500">/50</span></p>
-                        </div>
-                        <div class="bg-slate-800 rounded-xl p-5 border border-slate-600 min-w-[160px] shadow-inner">
-                            <p class="text-xs text-slate-400 uppercase tracking-widest mb-1 font-bold">Vượt ải</p>
-                            <p class="text-5xl font-black text-green-400 drop-shadow-[0_0_10px_rgba(74,222,128,0.5)]"><span id="cert-correct">0</span><span class="text-2xl text-slate-500">/10</span></p>
-                        </div>
-                    </div>
-
-                    <div id="bonus-badge" class="hidden mb-8 animate-bounce">
-                        <span class="inline-block bg-gradient-to-r from-yellow-300 to-orange-400 text-orange-900 font-black px-6 py-3 rounded-full shadow-[0_0_20px_rgba(250,204,21,0.8)] text-base md:text-xl border-2 border-yellow-100">
-                            🎁 ĐẠT XẾP LOẠI S+ : THƯỞNG 1 ĐIỂM CỘNG (1+) 🎁
-                        </span>
-                    </div>
-
-                    <div class="bg-slate-800/80 rounded-xl p-5 border border-cyan-900/50 text-left max-w-2xl mx-auto shadow-md">
-                        <p class="font-bold text-cyan-400 mb-2 flex items-center text-lg border-b border-slate-700 pb-2">
-                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                            Phân tích dữ liệu học tập:
-                        </p>
-                        <div id="cert-feedback" class="text-slate-300 leading-relaxed text-sm md:text-base space-y-2 mt-3"></div>
-                    </div>
-
-                    <button onclick="window.location.reload()" class="mt-8 bg-slate-700 hover:bg-slate-600 text-white font-bold px-8 py-3 rounded-xl transition border-2 border-slate-500 shadow-lg">🔁 Khởi động lại hệ thống</button>
-                </div>
-            </div>
+            <!-- Vùng Render Giấy Chứng Nhận Tùy Chỉnh -->
         </div>
 
     </div>
@@ -272,8 +295,8 @@
     <!-- MÀN HÌNH CHUYỂN CẢNH (ROCKET) -->
     <div id="rocket-screen" class="hidden fixed inset-0 flex-col items-center justify-center text-white">
         <div class="absolute top-[15%] md:top-[20%] text-center z-20 px-4 animate-pulse">
-            <h2 class="text-2xl md:text-4xl font-black text-yellow-400 drop-shadow-[0_0_15px_rgba(250,204,21,0.8)] mb-2 uppercase tracking-widest">Đã nạp đủ nhiên liệu cần!</h2>
-            <p class="text-lg md:text-2xl font-bold text-cyan-300 drop-shadow-[0_0_10px_rgba(34,211,238,0.8)] uppercase tracking-wider">Bắt đầu hành trình!</p>
+            <h2 class="text-2xl md:text-4xl font-black text-yellow-400 drop-shadow-[0_0_15px_rgba(250,204,21,0.8)] mb-2 uppercase tracking-widest">Đã nạp đủ nhiên liệu!</h2>
+            <p class="text-lg md:text-2xl font-bold text-cyan-300 drop-shadow-[0_0_10px_rgba(34,211,238,0.8)] uppercase tracking-wider">Bắt đầu hành trình Vũ trụ!</p>
         </div>
 
         <div id="countdown-layer" class="absolute inset-0 flex items-center justify-center z-10 mt-16">
@@ -342,14 +365,14 @@
         timerInterval = setInterval(() => {
             timeLeft--;
             let timeEl = document.getElementById('header-time');
-            timeEl.innerText = formatTime(timeLeft);
+            if(timeEl) timeEl.innerText = formatTime(timeLeft);
             
             if (timeLeft <= 60) {
-                timeEl.classList.add('timer-warning');
+                if(timeEl) timeEl.classList.add('timer-warning');
             }
             if (timeLeft <= 0) {
                 clearInterval(timerInterval);
-                finishGame(true); // true means timeout
+                finishGame(true); 
             }
         }, 1000);
     }
@@ -358,6 +381,17 @@
     // --- ENGINE VẼ HÌNH (CANVAS) ---
     function drawQuestionCanvas(qData) {
         const c = document.getElementById('qCanvas'); if(!c) return;
+        
+        // Hide canvas if not needed
+        if (qData.drawParams && qData.drawParams.type === 'none') {
+            document.getElementById('canvas-wrapper').classList.add('hidden');
+            document.getElementById('q-left-col').classList.replace('lg:w-3/5', 'w-full');
+            return;
+        } else {
+            document.getElementById('canvas-wrapper').classList.remove('hidden');
+            document.getElementById('q-left-col').classList.replace('w-full', 'lg:w-3/5');
+        }
+
         const rect = c.parentElement.getBoundingClientRect(); if(rect.width===0) return;
         const dpr = window.devicePixelRatio || 1;
         c.width = rect.width * dpr; c.height = rect.height * dpr;
@@ -367,30 +401,64 @@
         let w = rect.width, h = rect.height;
         let isSpace = document.body.classList.contains('theme-space');
         
-        // Màu sắc thích ứng theme
         let strokeColor = isSpace ? '#cbd5e1' : '#475569';
-        let fillColor = isSpace ? 'rgba(30, 41, 59, 0.8)' : '#ffffff';
+        let fillColor = isSpace ? 'rgba(15, 23, 42, 0.5)' : '#ffffff'; /* Transparent dark fill */
         let pointColor = isSpace ? '#22d3ee' : '#3b82f6';
         let textColor = isSpace ? '#ffffff' : '#0f172a';
-        let hlColor = isSpace ? '#f472b6' : '#ea580c'; // Neon pink vs Orange
+        let hlColor = isSpace ? '#f472b6' : '#ea580c'; 
 
-        // Grid mờ
         ctx.beginPath(); ctx.strokeStyle = isSpace ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.03)'; ctx.lineWidth=1;
         for(let x=0; x<=w; x+=20) { ctx.moveTo(x,0); ctx.lineTo(x,h); }
         for(let y=0; y<=h; y+=20) { ctx.moveTo(0,y); ctx.lineTo(w,y); }
         ctx.stroke();
 
         ctx.lineWidth = 1.5;
-        let pts = [ {x: w*0.5, y: h*0.15}, {x: w*0.15, y: h*0.8}, {x: w*0.85, y: h*0.8} ]; // Tam giác nhọn cân đối
+        let pts = [ {x: w*0.35, y: h*0.15}, {x: w*0.15, y: h*0.85}, {x: w*0.85, y: h*0.85} ]; 
         let labels = qData.drawParams.labels || ['A','B','C','I'];
-        
         let type = qData.drawParams.type;
 
-        // Vẽ tam giác cơ bản (trừ phi là single_perp_bisector)
         if (type !== 'single_perp_bisector') {
             ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); ctx.lineTo(pts[1].x, pts[1].y); ctx.lineTo(pts[2].x, pts[2].y); ctx.closePath();
             ctx.fillStyle = fillColor; ctx.fill(); ctx.strokeStyle = strokeColor; ctx.stroke();
         }
+
+        const drawSegmentTick = (A, B, ticks, color) => {
+            let mx = (A.x+B.x)/2; let my = (A.y+B.y)/2;
+            let dx = B.x - A.x; let dy = B.y - A.y; let len = Math.hypot(dx,dy);
+            let nx = -dy/len; let ny = dx/len;
+            let tickLen = 6; let gap = 4;
+            ctx.strokeStyle = color; ctx.lineWidth = 1.5;
+            let start = -((ticks-1)*gap)/2;
+            for(let i=0; i<ticks; i++) {
+                let ox = nx * (start + i*gap); let oy = ny * (start + i*gap);
+                ctx.beginPath(); 
+                ctx.moveTo(mx + ox - dx*tickLen/len, my + oy - dy*tickLen/len); 
+                ctx.lineTo(mx + ox + dx*tickLen/len, my + oy + dy*tickLen/len); 
+                ctx.stroke();
+            }
+        };
+
+        const drawAngleMark = (vertex, p1, p2, color, ticks, labelTxt='') => {
+            let a1 = Math.atan2(p1.y - vertex.y, p1.x - vertex.x); let a2 = Math.atan2(p2.y - vertex.y, p2.x - vertex.x);
+            let diff = a2 - a1; while (diff > Math.PI) diff -= 2 * Math.PI; while (diff < -Math.PI) diff += 2 * Math.PI;
+            
+            let anticlockwise = diff < 0; let radius = 30;
+            ctx.beginPath(); ctx.arc(vertex.x, vertex.y, radius, a1, a2, anticlockwise);
+            ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.stroke();
+
+            let midA = a1 + diff / 2; let tickLen = 6; let gap = 4;
+            let tickX = vertex.x + radius * Math.cos(midA); let tickY = vertex.y + radius * Math.sin(midA);
+            let startOffset = -((ticks - 1) * gap) / 2;
+            for(let i=0; i<ticks; i++) {
+                let offset = startOffset + i * gap;
+                let ox = offset * Math.cos(midA + Math.PI/2); let oy = offset * Math.sin(midA + Math.PI/2);
+                ctx.beginPath(); ctx.moveTo(tickX + ox - Math.cos(midA)*tickLen/2, tickY + oy - Math.sin(midA)*tickLen/2); ctx.lineTo(tickX + ox + Math.cos(midA)*tickLen/2, tickY + oy + Math.sin(midA)*tickLen/2); ctx.stroke();
+            }
+            if(labelTxt) {
+                ctx.fillStyle = hlColor; ctx.font = "bold 15px Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+                ctx.fillText(labelTxt, vertex.x + (radius+20)*Math.cos(midA), vertex.y + (radius+20)*Math.sin(midA));
+            }
+        };
 
         const drawPerpDist = (P, lineA, lineB, dText, isHl) => {
             let dx = lineB.x - lineA.x; let dy = lineB.y - lineA.y; let len = Math.hypot(dx, dy);
@@ -410,131 +478,49 @@
                 ctx.fillStyle = isHl ? hlColor : (isSpace ? '#cbd5e1' : '#64748b'); 
                 ctx.font = isHl ? "bold 16px Arial" : "bold 14px Arial";
                 ctx.textAlign = "center"; ctx.textBaseline = "middle";
-                ctx.fillText(dText, (P.x+Fx)/2 - udx*15, (P.y+Fy)/2 - udy*15);
+                ctx.fillText(dText, (P.x+Fx)/2 - uny*15, (P.y+Fy)/2 + unx*15);
             }
         };
 
         if (type === 'bisector_dist') {
             let I = getIncenter(pts);
-            drawPerpDist(I, pts[1], pts[2], qData.drawParams.val1, true); // BC
-            drawPerpDist(I, pts[2], pts[0], qData.drawParams.val2, false); // AC
+            ctx.beginPath(); ctx.moveTo(pts[1].x, pts[1].y); ctx.lineTo(I.x, I.y); ctx.moveTo(pts[2].x, pts[2].y); ctx.lineTo(I.x, I.y);
+            ctx.strokeStyle = isSpace ? 'rgba(56,189,248,0.3)' : 'rgba(59,130,246,0.3)'; ctx.lineWidth=1.5; ctx.stroke();
+            drawPerpDist(I, pts[1], pts[2], qData.drawParams.val1, true); 
+            drawPerpDist(I, pts[2], pts[0], qData.drawParams.val2, false); 
             ctx.beginPath(); ctx.arc(I.x, I.y, 4, 0, Math.PI*2); ctx.fillStyle=pointColor; ctx.fill();
-            ctx.fillStyle=textColor; ctx.fillText(labels[3], I.x+15, I.y+15);
+            ctx.fillStyle=textColor; ctx.fillText(labels[3], I.x+15, I.y-10);
         } 
         else if (type === 'angle_bisector') {
-            let a1 = Math.atan2(pts[0].y-pts[1].y, pts[0].x-pts[1].x); let a2 = Math.atan2(pts[2].y-pts[1].y, pts[2].x-pts[1].x);
-            let midA = a1 + (a2-a1)/2;
-            let len = 80; let Ix = pts[1].x + len*Math.cos(midA); let Iy = pts[1].y + len*Math.sin(midA);
-            ctx.beginPath(); ctx.moveTo(pts[1].x, pts[1].y); ctx.lineTo(Ix, Iy); ctx.strokeStyle = pointColor; ctx.lineWidth=2; ctx.stroke();
-            
-            ctx.beginPath(); ctx.arc(pts[1].x, pts[1].y, 30, a1, midA, false); ctx.strokeStyle=strokeColor; ctx.stroke();
-            ctx.beginPath(); ctx.arc(pts[1].x, pts[1].y, 35, midA, a2, false); ctx.stroke();
-            
-            ctx.beginPath(); ctx.arc(Ix, Iy, 3, 0, Math.PI*2); ctx.fillStyle=pointColor; ctx.fill();
-            ctx.fillStyle=textColor; ctx.fillText(labels[3], Ix+15, Iy);
-        }
-        else if (type === 'median') {
-            let M = {x: (pts[1].x+pts[2].x)/2, y: (pts[1].y+pts[2].y)/2 };
-            ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); ctx.lineTo(M.x, M.y); ctx.strokeStyle = strokeColor; ctx.stroke();
-            let G = {x: pts[0].x + 2/3*(M.x-pts[0].x), y: pts[0].y + 2/3*(M.y-pts[0].y)};
-            
-            ctx.beginPath(); ctx.moveTo((pts[1].x+M.x)/2, (pts[1].y+M.y)/2-5); ctx.lineTo((pts[1].x+M.x)/2, (pts[1].y+M.y)/2+5); ctx.strokeStyle=hlColor; ctx.stroke();
-            ctx.beginPath(); ctx.moveTo((pts[2].x+M.x)/2, (pts[2].y+M.y)/2-5); ctx.lineTo((pts[2].x+M.x)/2, (pts[2].y+M.y)/2+5); ctx.stroke();
-
-            ctx.beginPath(); ctx.arc(M.x, M.y, 4, 0, Math.PI*2); ctx.fillStyle=pointColor; ctx.fill();
-            ctx.fillStyle=textColor; ctx.fillText('M', M.x, M.y+20);
-            if(qData.drawParams.showG) {
-                ctx.beginPath(); ctx.arc(G.x, G.y, 4, 0, Math.PI*2); ctx.fill();
-                ctx.fillText('G', G.x+15, G.y);
-            }
-        }
-        else if (type === 'circumcenter') {
-            // Giao điểm 3 trung trực
-            let O = getCircumcenter(pts);
-            
-            const drawPerpBisect = (A, B) => {
-                let M = {x: (A.x+B.x)/2, y: (A.y+B.y)/2};
-                ctx.beginPath(); ctx.moveTo(M.x, M.y); ctx.lineTo(O.x, O.y); ctx.strokeStyle = strokeColor; ctx.setLineDash([5,5]); ctx.stroke(); ctx.setLineDash([]);
-                // Right angle
-                let dx = B.x - A.x; let dy = B.y - A.y; let len = Math.hypot(dx,dy);
-                let udx = dx/len; let udy = dy/len; let nx = -udy; let ny = udx;
-                if ((O.x - M.x)*nx + (O.y - M.y)*ny < 0) { nx = -nx; ny = -ny; } // Point towards O
-                ctx.beginPath(); ctx.moveTo(M.x-udx*8, M.y-udy*8); ctx.lineTo(M.x-udx*8+nx*8, M.y-udy*8+ny*8); ctx.lineTo(M.x+nx*8, M.y+ny*8); ctx.strokeStyle = isSpace ? '#4ade80' : '#22c55e'; ctx.stroke();
-            };
-            drawPerpBisect(pts[0], pts[1]); drawPerpBisect(pts[1], pts[2]); drawPerpBisect(pts[2], pts[0]);
-
-            // Lines from O to Vertices
-            ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); ctx.lineTo(O.x, O.y);
-            ctx.moveTo(pts[1].x, pts[1].y); ctx.lineTo(O.x, O.y);
-            ctx.moveTo(pts[2].x, pts[2].y); ctx.lineTo(O.x, O.y);
-            ctx.strokeStyle = hlColor; ctx.lineWidth = 2; ctx.stroke();
-
-            // Ticks on OA, OB, OC
-            const drawTick = (A, B) => {
-                let mx = (A.x+B.x)/2; let my = (A.y+B.y)/2;
-                let dx = B.x - A.x; let dy = B.y - A.y; let len = Math.hypot(dx,dy);
-                let nx = -dy/len; let ny = dx/len;
-                ctx.beginPath(); ctx.moveTo(mx - nx*5, my - ny*5); ctx.lineTo(mx + nx*5, my + ny*5); ctx.strokeStyle = textColor; ctx.lineWidth = 1.5; ctx.stroke();
-                ctx.beginPath(); ctx.moveTo(mx - nx*5 + dx*4/len, my - ny*5 + dy*4/len); ctx.lineTo(mx + nx*5 + dx*4/len, my + ny*5 + dy*4/len); ctx.stroke();
-            };
-            drawTick(pts[0], O); drawTick(pts[1], O); drawTick(pts[2], O);
-
-            ctx.beginPath(); ctx.arc(O.x, O.y, 4, 0, Math.PI*2); ctx.fillStyle=pointColor; ctx.fill();
-            ctx.fillStyle=textColor; ctx.fillText(labels[3]||'O', O.x+15, O.y-10);
-        }
-        else if (type === 'single_perp_bisector') {
-            // Chỉ vẽ 1 đoạn thẳng nằm ngang
-            let A = {x: w*0.2, y: h*0.7}; let B = {x: w*0.8, y: h*0.7};
-            ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.strokeStyle = strokeColor; ctx.lineWidth = 2.5; ctx.stroke();
-            
-            let M = {x: (A.x+B.x)/2, y: (A.y+B.y)/2 };
-            // Line M upwards
-            ctx.beginPath(); ctx.moveTo(M.x, M.y+20); ctx.lineTo(M.x, M.y-120); ctx.strokeStyle = hlColor; ctx.stroke();
-            // Ticks
-            ctx.beginPath(); ctx.moveTo((A.x+M.x)/2, M.y-6); ctx.lineTo((A.x+M.x)/2, M.y+6); ctx.strokeStyle=textColor; ctx.stroke();
-            ctx.beginPath(); ctx.moveTo((B.x+M.x)/2, M.y-6); ctx.lineTo((B.x+M.x)/2, M.y+6); ctx.stroke();
-            // Right angle
-            ctx.beginPath(); ctx.moveTo(M.x-10, M.y); ctx.lineTo(M.x-10, M.y-10); ctx.lineTo(M.x, M.y-10); ctx.strokeStyle = isSpace ? '#4ade80' : '#22c55e'; ctx.stroke();
-
-            let P = {x: M.x, y: M.y - 80};
-            // Lines to P
-            ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(P.x, P.y); ctx.strokeStyle=strokeColor; ctx.setLineDash([5,5]); ctx.stroke();
-            ctx.beginPath(); ctx.moveTo(B.x, B.y); ctx.lineTo(P.x, P.y); ctx.stroke(); ctx.setLineDash([]);
-            
-            ctx.beginPath(); ctx.arc(P.x, P.y, 5, 0, Math.PI*2); ctx.fillStyle=pointColor; ctx.fill();
-            ctx.fillStyle=textColor; ctx.fillText(labels[3]||'M', P.x+15, P.y);
-
-            // Vertices A, B
-            ctx.beginPath(); ctx.arc(A.x, A.y, 5, 0, Math.PI*2); ctx.fillStyle=pointColor; ctx.fill(); ctx.fillText(labels[0]||'C', A.x, A.y+20);
-            ctx.beginPath(); ctx.arc(B.x, B.y, 5, 0, Math.PI*2); ctx.fillStyle=pointColor; ctx.fill(); ctx.fillText(labels[2]||'D', B.x, B.y+20);
-            return; // Skip normal vertex drawing
-        }
-        else if (type === 'altitude') {
-            drawPerpDist(pts[0], pts[1], pts[2], '', true); 
+            let vIdx = qData.drawParams.vertex; let V = pts[vIdx]; let P1 = pts[(vIdx+2)%3]; let P2 = pts[(vIdx+1)%3];
+            let I = getIncenter(pts);
+            ctx.beginPath(); ctx.moveTo(V.x, V.y); ctx.lineTo(I.x, I.y); ctx.strokeStyle = pointColor; ctx.lineWidth=2; ctx.stroke();
+            drawAngleMark(V, P1, I, strokeColor, 1); drawAngleMark(V, I, P2, strokeColor, 1, qData.drawParams.angleVal ? qData.drawParams.angleVal+'°' : '');
+            ctx.beginPath(); ctx.arc(I.x, I.y, 4, 0, Math.PI*2); ctx.fillStyle=pointColor; ctx.fill();
+            ctx.fillStyle=textColor; ctx.fillText(labels[3], I.x+15, I.y-10);
         }
         else if (type === 'incircle') {
             let I = getIncenter(pts);
             ctx.beginPath(); ctx.arc(I.x, I.y, I.r, 0, Math.PI*2); ctx.strokeStyle = hlColor; ctx.stroke();
             ctx.beginPath(); ctx.arc(I.x, I.y, 4, 0, Math.PI*2); ctx.fillStyle=pointColor; ctx.fill();
             ctx.fillStyle=textColor; ctx.fillText(labels[3], I.x+15, I.y-10);
+            if(qData.drawParams.val1) drawPerpDist(I, pts[0], pts[1], qData.drawParams.val1, true); 
+            if(qData.drawParams.val2) drawPerpDist(I, pts[1], pts[2], qData.drawParams.val2, false); 
         }
 
-        // Draw Vertices for general triangles
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
         ctx.fillStyle = textColor; ctx.font = "bold 16px Arial";
         const drawV = (p, l, ox, oy) => {
             ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI*2); ctx.fillStyle=pointColor; ctx.fill();
             ctx.fillStyle = textColor; ctx.fillText(l, p.x+ox, p.y+oy);
         }
-        drawV(pts[0], labels[0], 0, -20);
-        drawV(pts[1], labels[1], -20, 15);
-        drawV(pts[2], labels[2], 20, 15);
+        drawV(pts[0], labels[0], 0, -20); drawV(pts[1], labels[1], -20, 15); drawV(pts[2], labels[2], 20, 15);
     }
 
 
-    // --- KHO CÂU HỎI (GENERATORS) - 10 CÂU ---
+    // --- KHO CÂU HỎI (GENERATORS) ĐA DẠNG ---
     const qBank = {
-        // [0-4] PHÂN GIÁC (MẶT ĐẤT)
+        // [0-4] PHÂN GIÁC (MẶT ĐẤT) - Tính toán cơ bản
         0: (isRetry) => { 
             let val = rand(6, 25); let isXYZ = isRetry;
             return { 
@@ -548,7 +534,7 @@
             return { 
                 text: `Tâm đường tròn nội tiếp $G$ của $\\Delta ${isMNP?'MNP':'DEF'}$ cách cạnh $${isMNP?'MN':'DE'}$ một khoảng là $x + ${a}$ và cách cạnh $${isMNP?'NP':'EF'}$ một khoảng $${b}$.<br><br>Tìm giá trị của $x$.`, 
                 ans: `${b-a}`, unit: '', type: 'input',
-                drawParams: { type: 'incircle', labels: isMNP ? ['M','N','P','G'] : ['D','E','F','G'] }
+                drawParams: { type: 'incircle', val1: `x+${a}`, val2: b, labels: isMNP ? ['M','N','P','G'] : ['D','E','F','G'] }
             };
         },
         2: (isRetry) => { 
@@ -564,7 +550,7 @@
             return { 
                 text: `Tia $${isCI?'CI':'BI'}$ là phân giác của $\\widehat{${isCI?'ACB':'ABC'}}$.<br>Biết số đo góc nhỏ $\\widehat{${isCI?'ICB':'IBC'}} = ${a/2}^\\circ$.<br><br>Tính số đo của toàn bộ góc lớn $\\widehat{${isCI?'ACB':'ABC'}}$.`, 
                 ans: `${a}`, unit: '°', type: 'input',
-                drawParams: { type: 'angle_bisector', labels: isCI ? ['A','C','B','I'] : ['A','B','C','I'] }
+                drawParams: { type: 'angle_bisector', vertex: isCI ? 2 : 1, angleVal: a/2, labels: isCI ? ['A','C','B','I'] : ['A','B','C','I'] }
             };
         },
         4: (isRetry) => { 
@@ -575,72 +561,92 @@
                 drawParams: { type: 'incircle', labels: isABC ? ['A','B','C','I'] : ['H','I','K','I'] }
             };
         },
-        // [5-9] TỔNG HỢP CÁC ĐƯỜNG (VŨ TRỤ) - TỔNG CỘNG 10 CÂU
+        
+        // [5-9] VŨ TRỤ - Lý thuyết & Đa dạng hóa (Matching, Fill-blank, MCQ)
         5: (isRetry) => { 
+            let lData = isRetry 
+                ? { left: ['Đường phân giác', 'Đường trung trực', 'Đường cao'], right: ['Tâm đường tròn nội tiếp', 'Tâm đường tròn ngoại tiếp', 'Trực tâm'] }
+                : { left: ['Đường trung tuyến', 'Đường cao', 'Đường trung trực'], right: ['Trọng tâm', 'Trực tâm', 'Tâm đường tròn ngoại tiếp'] };
             return { 
-                text: isRetry ? `Đoạn thẳng kẻ từ đỉnh và **vuông góc** với cạnh đối diện được gọi là đường gì của tam giác?` : `Đoạn thẳng nối từ đỉnh của tam giác đến **trung điểm** của cạnh đối diện được gọi là đường gì?`, 
-                type: 'mcq', options: ['Đường trung tuyến', 'Đường phân giác', 'Đường trung trực', 'Đường cao'], 
-                ans: isRetry ? 'Đường cao' : 'Đường trung tuyến',
-                drawParams: { type: isRetry ? 'altitude' : 'median', showG: false, labels: ['A','B','C',''] }
+                text: `Thử thách Ghép nối: Kéo thả các giao điểm ở cột phải để ghép đúng với tên của 3 đường đồng quy ở cột trái.`, 
+                type: 'matching', left: lData.left, right: lData.right, ans: lData.right, 
+                drawParams: { type: 'none' }
             };
         },
         6: (isRetry) => { 
+            let opts1 = ['Trọng tâm', 'Trực tâm', 'Tâm nội tiếp', 'Tâm ngoại tiếp'];
+            let opts2 = ['cách đều 3 đỉnh', 'cách đều 3 cạnh', 'nằm trên cạnh', 'chia tỉ lệ 2:1'];
+            let tpl = isRetry 
+                ? "Giao điểm của ba đường trung trực là [1], điểm này có tính chất [2] của tam giác."
+                : "Giao điểm của ba đường phân giác là [1], điểm này có tính chất [2] của tam giác.";
+            let ansArr = isRetry ? ['Tâm ngoại tiếp', 'cách đều 3 đỉnh'] : ['Tâm nội tiếp', 'cách đều 3 cạnh'];
             return { 
-                text: isRetry ? `Điểm nằm trong tam giác và **cách đều 3 đỉnh** của tam giác đó chính là giao điểm của:` : `Giao điểm của ba đường trung trực trong tam giác có tính chất đặc biệt nào sau đây?`, 
-                type: 'mcq', options: ['3 đường trung tuyến', '3 đường trung trực', '3 đường phân giác', '3 đường cao', 'Cách đều 3 đỉnh của tam giác', 'Cách đều 3 cạnh của tam giác'], 
-                ans: isRetry ? '3 đường trung trực' : 'Cách đều 3 đỉnh của tam giác',
-                drawParams: { type: 'circumcenter', labels: ['A','B','C','O'] }
+                text: `Điền vào chỗ trống: Chọn cụm từ chính xác nhất hoàn thành định lý.`, 
+                type: 'fillblank', template: tpl, options: [opts1, opts2], ans: ansArr,
+                drawParams: { type: 'none' }
             };
         },
         7: (isRetry) => { 
-            let a = rand(3, 8)*3; 
             return { 
-                text: isRetry ? `Cho $\\Delta ABC$, $AM$ là trung tuyến, Trọng tâm $G$.<br>Biết đoạn $GM = ${a/3}$. Tính chiều dài toàn bộ trung tuyến $AM$.` : `Cho $\\Delta ABC$, $AM$ là trung tuyến, $G$ là trọng tâm.<br>Nếu đoạn $AM = ${a}$ thì đoạn $AG$ bằng bao nhiêu?`, 
-                ans: isRetry ? `${a}` : `${a*2/3}`, unit: 'cm', type: 'input',
-                drawParams: { type: 'median', showG: true, labels: ['A','B','C',''] }
+                text: isRetry ? `Đặc điểm của Trọng tâm trong tam giác là gì?` : `Khẳng định nào sau đây là **SAI** về các đường đồng quy?`, 
+                type: 'mcq', 
+                options: isRetry ? ['Cách đều 3 cạnh', 'Cách đỉnh một khoảng bằng 2/3 độ dài trung tuyến đi qua đỉnh đó', 'Luôn là trực tâm', 'Cách đều 3 đỉnh'] : ['Giao điểm 3 đường trung trực cách đều 3 đỉnh.', 'Giao điểm 3 đường cao là Trực tâm.', 'Tâm đường tròn nội tiếp cách đều 3 đỉnh.', 'Trọng tâm chia trung tuyến theo tỉ lệ 2:1.'], 
+                ans: isRetry ? 'Cách đỉnh một khoảng bằng 2/3 độ dài trung tuyến đi qua đỉnh đó' : 'Tâm đường tròn nội tiếp cách đều 3 đỉnh.',
+                drawParams: { type: 'none' }
             };
         },
         8: (isRetry) => { 
-            let a = rand(5, 18);
+            let opts1 = ['vuông góc', 'song song', 'cắt nhau', 'đi qua'];
+            let opts2 = ['đỉnh', 'trung điểm', 'giao điểm', 'trọng tâm'];
+            let tpl = isRetry 
+                ? "Đường cao là đường thẳng kẻ từ một đỉnh và [1] với cạnh đối diện."
+                : "Đường trung trực của một đoạn thẳng là đường thẳng [1] với đoạn thẳng đó tại [2] của nó.";
+            let ansArr = isRetry ? ['vuông góc'] : ['vuông góc', 'trung điểm'];
             return { 
-                text: isRetry ? `Điểm $M$ nằm trên đường trung trực của đoạn thẳng $CD$. Biết khoảng cách $MC = ${a}$.<br>Hỏi khoảng cách $MD$ là bao nhiêu?` : `Cho điểm $O$ nằm trên đường trung trực của đoạn thẳng $AB$. Biết khoảng cách $OA = ${a}$.<br>Tính độ dài đoạn $OB$.`, 
-                ans: `${a}`, unit: 'cm', type: 'input',
-                drawParams: { type: 'single_perp_bisector', labels: isRetry ? ['C','','D','M'] : ['A','','B','O'] }
+                text: `Đọc kĩ các định nghĩa và chọn từ điền vào chỗ trống:`, 
+                type: 'fillblank', template: tpl, options: isRetry ? [opts1] : [opts1, opts2], ans: ansArr,
+                drawParams: { type: 'none' }
             };
         },
         9: (isRetry) => { 
+            let lData = isRetry 
+                ? { left: ['Trọng tâm', 'Trực tâm'], right: ['Giao điểm 3 đường trung tuyến', 'Giao điểm 3 đường cao'] }
+                : { left: ['Tâm đường tròn nội tiếp', 'Tâm đường tròn ngoại tiếp'], right: ['Cách đều 3 cạnh', 'Cách đều 3 đỉnh'] };
             return { 
-                text: isRetry ? `Trong các khẳng định sau, khẳng định nào là **SAI**?` : `Phát biểu nào sau đây về tính chất các đường trong tam giác là **SAI**?`, 
-                type: 'mcq', 
-                options: isRetry ? ['Giao điểm 3 đường trung trực cách đều 3 cạnh.', 'Trọng tâm là giao điểm của 3 trung tuyến.', 'Tâm đường tròn nội tiếp cách đều 3 cạnh.'] : ['Giao điểm 3 đường trung tuyến cách đều 3 cạnh.', 'Giao điểm 3 phân giác cách đều 3 cạnh.', 'Ba đường cao luôn đồng quy.'], 
-                ans: isRetry ? 'Giao điểm 3 đường trung trực cách đều 3 cạnh.' : 'Giao điểm 3 đường trung tuyến cách đều 3 cạnh.',
-                drawParams: { type: 'median', showG: true, labels: ['A','B','C',''] }
+                text: `Kéo thả các tính chất ở cột phải để ghép chính xác với các Điểm đặc biệt ở cột trái.`, 
+                type: 'matching', left: lData.left, right: lData.right, ans: lData.right,
+                drawParams: { type: 'none' }
             };
         }
     };
 
     // --- APP STATE ---
     let studentName = "";
-    let currentQ = 0; // 0 to 9 (Tổng 10 câu, 50đ)
+    let currentQ = 0; 
     let score = 0;
-    let attempt = 0; // 0 or 1
+    let attempt = 0; 
     let currentQData = null;
-    let results = []; // { q: idx, passed: boolean, topic: string }
+    let results = []; 
     let selectedMcq = "";
+    let sortableInst = null;
 
     // --- LOGIC GIAO DIỆN ---
     function updateScore(pts) {
         score += pts;
         let el = document.getElementById('header-score');
-        el.innerText = score;
-        el.style.animation = 'none'; void el.offsetWidth;
-        el.style.animation = pts > 0 ? 'scoreBump 0.5s ease' : 'scoreDrop 0.5s ease';
+        if(el) {
+            el.innerText = score;
+            el.style.animation = 'none'; void el.offsetWidth;
+            el.style.animation = pts > 0 ? 'scoreBump 0.5s ease' : 'scoreDrop 0.5s ease';
+        }
     }
 
     function startGame() {
-        let nameInput = document.getElementById('student-name').value.trim();
-        if(!nameInput) { alert('Vui lòng nhập tên phi hành gia của em!'); return; }
-        studentName = nameInput;
+        let nameInput = document.getElementById('student-name');
+        if(!nameInput) return;
+        let val = nameInput.value.trim();
+        if(!val) { alert('Vui lòng nhập tên phi hành gia của em!'); return; }
+        studentName = val;
         
         let headerNameEl = document.getElementById('header-name');
         if (headerNameEl) headerNameEl.innerText = studentName;
@@ -673,46 +679,73 @@
         
         // Render text
         let qTextEl = document.getElementById('question-text');
-        if(qTextEl) qTextEl.innerHTML = currentQData.text;
         
         // Render Input Area
         let ansArea = document.getElementById('answer-area');
-        if(ansArea) {
-            ansArea.innerHTML = "";
-            if(currentQData.type === 'mcq') {
-                let opts = shuffle([...currentQData.options]);
-                let grid = document.createElement('div');
-                grid.className = "grid grid-cols-1 sm:grid-cols-2 gap-3 w-full";
-                opts.forEach(opt => {
-                    let btn = document.createElement('button');
-                    btn.className = "mcq-option text-left";
-                    btn.innerHTML = opt;
-                    btn.onclick = () => selectMcq(btn, opt);
-                    grid.appendChild(btn);
-                });
-                ansArea.appendChild(grid);
-            } else {
-                let wrap = document.createElement('div');
-                wrap.className = "flex items-center gap-3 bg-white/50 dark:bg-slate-800/50 p-3 rounded-xl border border-slate-300 dark:border-slate-600 shadow-sm w-full md:w-auto";
-                
-                let inp = document.createElement('input');
-                inp.type = "text"; inp.id = "text-ans";
-                inp.className = "scifi-input !text-2xl flex-grow md:flex-grow-0";
-                inp.placeholder = "0"; inp.autocomplete = "off";
-                wrap.appendChild(inp);
-                
-                if(currentQData.unit) {
-                    let unitLabel = document.createElement('span');
-                    unitLabel.className = "font-bold text-slate-500 dark:text-slate-400 text-xl";
-                    unitLabel.innerText = currentQData.unit;
-                    wrap.appendChild(unitLabel);
-                }
-                ansArea.appendChild(wrap);
-                setTimeout(() => inp.focus(), 100);
+        if(ansArea) ansArea.innerHTML = "";
+        
+        if (sortableInst) { sortableInst.destroy(); sortableInst = null; }
+
+        if(currentQData.type === 'mcq') {
+            qTextEl.innerHTML = currentQData.text;
+            let opts = shuffle([...currentQData.options]);
+            let grid = document.createElement('div');
+            grid.className = "grid grid-cols-1 sm:grid-cols-2 gap-3 w-full";
+            opts.forEach(opt => {
+                let btn = document.createElement('button');
+                btn.className = "mcq-option text-left";
+                btn.innerHTML = opt;
+                btn.onclick = () => selectMcq(btn, opt);
+                grid.appendChild(btn);
+            });
+            ansArea.appendChild(grid);
+        } 
+        else if (currentQData.type === 'fillblank') {
+            let htmlText = currentQData.template;
+            currentQData.options.forEach((optsArr, i) => {
+                let selHtml = `<select id="fb-${i}" class="fillblank-select mx-1"><option value="" disabled selected>--Chọn--</option>`;
+                shuffle([...optsArr]).forEach(opt => { selHtml += `<option value="${opt}">${opt}</option>`; });
+                selHtml += `</select>`;
+                htmlText = htmlText.replace(`[${i+1}]`, selHtml);
+            });
+            qTextEl.innerHTML = `${currentQData.text}<br><br><div class="leading-loose text-lg">${htmlText}</div>`;
+        }
+        else if (currentQData.type === 'matching') {
+            qTextEl.innerHTML = currentQData.text;
+            let matchHtml = `<div class="flex gap-4 w-full">
+                <div class="match-col" id="match-left">`;
+            currentQData.left.forEach(l => { matchHtml += `<div class="match-item-static">${l}</div>`; });
+            matchHtml += `</div><div class="match-col" id="match-right">`;
+            
+            let rightOpts = shuffle([...currentQData.right]);
+            rightOpts.forEach(r => { matchHtml += `<div class="match-item-drag"><span class="drag-handle text-slate-400 dark:text-slate-500">☰</span><span class="flex-grow">${r}</span></div>`; });
+            matchHtml += `</div></div>`;
+            ansArea.innerHTML = matchHtml;
+            
+            setTimeout(() => {
+                sortableInst = new Sortable(document.getElementById('match-right'), { animation: 150, ghostClass: 'sortable-ghost', handle: '.match-item-drag' });
+            }, 100);
+        }
+        else { // input
+            qTextEl.innerHTML = currentQData.text;
+            let wrap = document.createElement('div');
+            wrap.className = "flex items-center gap-3 bg-white/50 dark:bg-slate-800/50 p-3 rounded-xl border border-slate-300 dark:border-slate-600 shadow-sm w-full md:w-auto";
+            let inp = document.createElement('input');
+            inp.type = "text"; inp.id = "text-ans";
+            inp.className = "scifi-input !text-2xl flex-grow md:flex-grow-0";
+            inp.placeholder = "0"; inp.autocomplete = "off";
+            wrap.appendChild(inp);
+            if(currentQData.unit) {
+                let unitLabel = document.createElement('span');
+                unitLabel.className = "font-bold text-slate-500 dark:text-slate-400 text-xl";
+                unitLabel.innerText = currentQData.unit;
+                wrap.appendChild(unitLabel);
             }
+            ansArea.appendChild(wrap);
+            setTimeout(() => inp.focus(), 100);
         }
 
-        // Khôi phục Canvas cho câu hỏi
+        // Khôi phục Canvas
         setTimeout(() => { drawQuestionCanvas(currentQData); }, 100);
 
         // Reset feedback & button
@@ -751,18 +784,41 @@
     }
 
     function checkAnswer() {
-        let userAns = "";
+        let isCorrect = false;
+        let errHint = ""; // Lời nhắc khi sai
+        
         if (currentQData.type === 'mcq') {
-            userAns = selectedMcq;
-            if(!userAns) { alert("Vui lòng chọn 1 đáp án!"); return; }
-        } else {
+            if(!selectedMcq) { alert("Vui lòng chọn 1 đáp án!"); return; }
+            isCorrect = (selectedMcq === currentQData.ans);
+        } 
+        else if (currentQData.type === 'fillblank') {
+            isCorrect = true;
+            for(let i=0; i<currentQData.ans.length; i++) {
+                let sel = document.getElementById('fb-'+i);
+                if(sel.value !== currentQData.ans[i]) {
+                    isCorrect = false;
+                    errHint = `Ô trống thứ ${i+1} chưa chính xác.`;
+                    break;
+                }
+            }
+        }
+        else if (currentQData.type === 'matching') {
+            let rightItems = document.querySelectorAll('#match-right .match-item-drag span.flex-grow');
+            isCorrect = true;
+            for(let i=0; i<rightItems.length; i++) {
+                if(rightItems[i].innerText.trim() !== currentQData.ans[i]) {
+                    isCorrect = false;
+                    errHint = `Hàng thứ ${i+1} ghép chưa đúng.`;
+                    break;
+                }
+            }
+        }
+        else {
             let inputEl = document.getElementById('text-ans');
-            if(!inputEl) return;
-            userAns = inputEl.value.trim();
-            if(!userAns) { alert("Vui lòng nhập số!"); return; }
+            if(!inputEl || !inputEl.value.trim()) { alert("Vui lòng nhập số!"); return; }
+            isCorrect = (inputEl.value.trim().toLowerCase() === currentQData.ans.toLowerCase());
         }
 
-        let isCorrect = (userAns.toLowerCase() === currentQData.ans.toLowerCase());
         let btn = document.getElementById('btn-action');
         if(btn) btn.disabled = true; 
 
@@ -770,17 +826,39 @@
             let pts = (attempt === 0) ? 5 : 3;
             updateScore(pts);
             results.push({ q: currentQ, passed: true, topic: currentQ < 5 ? 'Phân giác' : 'Tổng hợp' });
+            
+            // Xanh hóa input nếu đúng
+            if (currentQData.type === 'fillblank') {
+                for(let i=0; i<currentQData.ans.length; i++) { document.getElementById('fb-'+i).classList.add('success'); }
+            } else if (currentQData.type === 'matching' && sortableInst) {
+                sortableInst.option("disabled", true);
+                let items = document.querySelectorAll('.match-item-drag');
+                items.forEach(el => { el.style.borderColor = '#10b981'; el.style.color = '#10b981'; });
+            }
+
             showFeedback('success', `✅ CHÍNH XÁC! +${pts} ĐIỂM`);
             if(btn) btn.innerText = "ĐANG TẢI DỮ LIỆU...";
             setTimeout(goToNext, 1500);
         } else {
             updateScore(-2);
+            
+            // Đỏ hóa ô bị sai
+            if (currentQData.type === 'fillblank') {
+                for(let i=0; i<currentQData.ans.length; i++) { 
+                    let sel = document.getElementById('fb-'+i);
+                    if(sel.value && sel.value !== currentQData.ans[i]) { sel.classList.add('error'); setTimeout(()=>{sel.classList.remove('error');}, 2000); }
+                }
+            }
+
             if (attempt === 0) {
-                showFeedback('warning', `⚠️ CHƯA CHÍNH XÁC! BỊ TRỪ 2 ĐIỂM.<br><span class="text-sm font-normal">Hệ thống đang tải lại một biến thể khác của bài toán này...</span>`);
+                let addHint = errHint ? ` (${errHint})` : '';
+                showFeedback('warning', `⚠️ CHƯA CHÍNH XÁC! BỊ TRỪ 2 ĐIỂM.${addHint}<br><span class="text-sm font-normal mt-1 block">Hệ thống đang tải lại một biến thể khác của nhiệm vụ này...</span>`);
                 setTimeout(() => { loadQuestion(currentQ, true); }, 2500);
             } else {
                 results.push({ q: currentQ, passed: false, topic: currentQ < 5 ? 'Phân giác' : 'Tổng hợp' });
-                showFeedback('error', `❌ NHIỆM VỤ THẤT BẠI! BỊ TRỪ 2 ĐIỂM.<br><span class="font-normal mt-2 block">Đáp án đúng là: <strong class="text-xl text-red-600 dark:text-yellow-400">${currentQData.ans}</strong></span>`);
+                
+                let ansStr = currentQData.type === 'matching' || currentQData.type === 'fillblank' ? currentQData.ans.join(' | ') : currentQData.ans;
+                showFeedback('error', `❌ NHIỆM VỤ THẤT BẠI! BỊ TRỪ 2 ĐIỂM.<br><span class="font-normal mt-2 block">Đáp án đúng là: <strong class="text-xl text-red-600 dark:text-yellow-400">${ansStr}</strong></span>`);
                 if(btn) {
                     btn.innerText = "TIẾP TỤC ➔";
                     btn.disabled = false;
@@ -791,16 +869,11 @@
     }
 
     function goToNext() {
-        // Hiệu ứng phóng tên lửa khi xong câu 5 (tức index 4)
-        if (currentQ === 4) {
+        if (currentQ === 4) { // Hết câu 5 (index 4)
             document.getElementById('screen-game').classList.replace('flex', 'hidden');
             let rocket = document.getElementById('rocket-screen');
-            if(rocket) {
-                rocket.classList.remove('hidden');
-                rocket.classList.add('flex');
-            }
+            if(rocket) { rocket.classList.remove('hidden'); rocket.classList.add('flex'); }
             
-            // Countdown Sequence
             let cdText = document.getElementById('cd-text');
             setTimeout(() => { if(cdText) cdText.classList.add('countdown-active'); }, 100);
             setTimeout(() => { if(cdText) cdText.innerText = "2"; }, 1000);
@@ -824,29 +897,19 @@
             }, 3000);
 
             setTimeout(() => {
-                if(rocket) {
-                    rocket.classList.replace('flex', 'hidden');
-                    rocket.classList.add('opacity-0');
-                }
+                if(rocket) { rocket.classList.replace('flex', 'hidden'); rocket.classList.add('opacity-0'); }
                 let mb = document.getElementById('main-body');
                 if(mb) mb.classList.replace('theme-earth', 'theme-space');
                 let title = document.getElementById('app-title');
                 if(title) title.classList.add('text-cyan-400', 'neon-text');
                 
                 let pContainer = document.getElementById('progress-container');
-                if(pContainer) {
-                    pContainer.classList.replace('bg-white/70', 'bg-slate-900/70');
-                    pContainer.classList.replace('border-slate-300', 'border-slate-700');
-                }
+                if(pContainer) { pContainer.classList.replace('bg-white/70', 'bg-slate-900/70'); pContainer.classList.replace('border-slate-300', 'border-slate-700'); }
                 let pc = document.getElementById('progress-text-color');
                 if(pc) pc.classList.replace('text-blue-800', 'text-cyan-400');
                 
                 let cWrap = document.getElementById('canvas-wrapper');
-                if(cWrap) {
-                    cWrap.classList.replace('bg-white', 'bg-slate-900');
-                    cWrap.classList.replace('border-slate-200', 'border-cyan-500');
-                    cWrap.classList.add('shadow-[0_0_20px_rgba(6,182,212,0.3)]');
-                }
+                if(cWrap) { cWrap.classList.replace('bg-white', 'bg-slate-900'); cWrap.classList.replace('border-slate-200', 'border-cyan-500'); cWrap.classList.add('shadow-[0_0_20px_rgba(6,182,212,0.3)]'); }
 
                 let actBorder = document.getElementById('action-border');
                 if(actBorder) actBorder.classList.replace('border-slate-300', 'border-slate-700');
@@ -854,6 +917,10 @@
                 let sg = document.getElementById('screen-game');
                 if(sg) sg.classList.replace('hidden', 'flex');
                 
+                // Kích hoạt môi trường vũ trụ
+                let spaceEnv = document.getElementById('space-env');
+                if(spaceEnv) spaceEnv.classList.remove('hidden');
+
                 currentQ++;
                 loadQuestion(currentQ, false);
             }, 5500);
@@ -861,11 +928,61 @@
         }
 
         currentQ++;
-        if (currentQ >= 10) {
-            finishGame(false);
+        if (currentQ >= 10) { finishGame(false); } else { loadQuestion(currentQ, false); }
+    }
+
+    function renderCertificateRank(percent) {
+        let rankData = { grade: '', title: '', color: '', glow: '', msg: '' };
+        if (percent >= 90) { 
+            rankData = { grade: 'S+', title: 'XUẤT SẮC', color: 'text-yellow-400', glow: 'shadow-[0_0_50px_rgba(250,204,21,0.6)]', border: 'border-yellow-400', msg: 'Thành tích hoàn hảo! Em đã làm chủ toàn bộ kiến thức không gian Hình học.' };
+        } else if (percent >= 70) {
+            rankData = { grade: 'A', title: 'GIỎI', color: 'text-green-400', glow: 'shadow-[0_0_40px_rgba(74,222,128,0.5)]', border: 'border-green-400', msg: 'Rất tốt! Em nắm vững kiến thức các đường đồng quy trong tam giác.' };
+        } else if (percent >= 50) {
+            rankData = { grade: 'B', title: 'KHÁ', color: 'text-blue-400', glow: 'shadow-[0_0_30px_rgba(59,130,246,0.4)]', border: 'border-blue-400', msg: 'Khá khen cho sự nỗ lực! Em cần chú ý hơn một chút ở phần lý thuyết tổng hợp.' };
         } else {
-            loadQuestion(currentQ, false);
+            rankData = { grade: 'C', title: 'CẦN CỐ GẮNG', color: 'text-slate-400', glow: 'shadow-[0_0_20px_rgba(148,163,184,0.3)]', border: 'border-slate-500', msg: 'Hệ thống ghi nhận sự cố gắng. Hãy ôn lại kỹ tính chất phân giác và trực tâm, trọng tâm nhé!' };
         }
+
+        let certHtml = `
+            <div class="glass-card border-2 ${rankData.border} p-2 ${rankData.glow} bg-slate-900/95 transition-all mx-auto w-full">
+                <div class="border border-dashed ${rankData.border} rounded-xl p-8 md:p-12 text-center relative">
+                    
+                    <!-- Xếp Hạng -->
+                    <div class="absolute top-4 left-4 md:top-8 md:left-8 w-20 h-20 md:w-28 md:h-28 border-4 ${rankData.border} rounded-full flex flex-col items-center justify-center transform -rotate-12 opacity-90 shadow-lg bg-slate-900">
+                        <span class="text-xs font-black ${rankData.color} uppercase">RANK</span>
+                        <span class="text-3xl md:text-5xl font-black ${rankData.color} mt-1">${rankData.grade}</span>
+                    </div>
+
+                    <h2 class="text-xl md:text-2xl font-bold text-slate-300 tracking-widest uppercase mb-2 mt-8 md:mt-0">Học Viện Không Gian</h2>
+                    <h1 class="text-3xl md:text-5xl font-black ${rankData.color} my-4 uppercase tracking-wider">${studentName}</h1>
+                    <p class="text-base md:text-lg text-slate-300 mb-6">Xếp loại <strong class="${rankData.color}">${rankData.title}</strong> chương trình Huấn luyện: <br><strong class="text-white text-xl">Các Đường Đồng Quy Trong Tam Giác</strong></p>
+                    
+                    <div class="flex flex-col md:flex-row justify-center gap-4 md:gap-10 mb-8">
+                        <div class="bg-slate-800 rounded-xl p-4 border border-slate-600 min-w-[140px] shadow-inner">
+                            <p class="text-xs text-slate-400 uppercase tracking-widest mb-1 font-bold">Tổng điểm</p>
+                            <p class="text-4xl font-black ${rankData.color}">${score}<span class="text-xl text-slate-500">/50</span></p>
+                        </div>
+                        <div class="bg-slate-800 rounded-xl p-4 border border-slate-600 min-w-[140px] shadow-inner">
+                            <p class="text-xs text-slate-400 uppercase tracking-widest mb-1 font-bold">Vượt ải</p>
+                            <p class="text-4xl font-black text-white">${results.filter(r => r.passed).length}<span class="text-xl text-slate-500">/10</span></p>
+                        </div>
+                    </div>
+
+                    ${percent >= 80 ? `<div class="mb-8 animate-bounce"><span class="inline-block bg-gradient-to-r from-yellow-300 to-orange-400 text-orange-900 font-black px-6 py-3 rounded-full shadow-[0_0_20px_rgba(250,204,21,0.8)] text-base md:text-xl border-2 border-yellow-100">🎁 THƯỞNG 1 ĐIỂM CỘNG (1+) 🎁</span></div>` : ''}
+
+                    <div class="bg-slate-800/80 rounded-xl p-5 border border-cyan-900/50 text-left max-w-2xl mx-auto shadow-md">
+                        <p class="font-bold ${rankData.color} mb-2 flex items-center text-lg border-b border-slate-700 pb-2">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            Nhận xét từ Hệ thống:
+                        </p>
+                        <p class="text-slate-300 leading-relaxed text-sm md:text-base mt-3">${rankData.msg}</p>
+                    </div>
+
+                    <button onclick="window.location.reload()" class="mt-8 bg-slate-700 hover:bg-slate-600 text-white font-bold px-8 py-3 rounded-xl transition border-2 border-slate-500 shadow-lg">🔁 Khởi động lại hệ thống</button>
+                </div>
+            </div>
+        `;
+        document.getElementById('screen-cert').innerHTML = certHtml;
     }
 
     function finishGame(isTimeout = false) {
@@ -874,61 +991,30 @@
         document.getElementById('screen-game').classList.replace('flex', 'hidden');
         document.getElementById('screen-cert').classList.remove('hidden');
         
-        // Confetti Effect
-        var duration = 3 * 1000;
-        var animationEnd = Date.now() + duration;
-        var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 100 };
-        function randomInRange(min, max) { return Math.random() * (max - min) + min; }
-        var interval = setInterval(function() {
-            var timeLeftCon = animationEnd - Date.now();
-            if (timeLeftCon <= 0) { return clearInterval(interval); }
-            var particleCount = 50 * (timeLeftCon / duration);
-            confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
-            confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
-        }, 250);
+        let percent = (score / 50) * 100;
 
-        let cName = document.getElementById('cert-name');
-        if(cName) cName.innerText = studentName;
-        let cScore = document.getElementById('cert-score');
-        if(cScore) cScore.innerText = score;
-        
-        let corrects = results.filter(r => r.passed).length;
-        let cCorrect = document.getElementById('cert-correct');
-        if(cCorrect) cCorrect.innerText = corrects;
+        // Render Certificate HTML based on score
+        renderCertificateRank(percent);
 
-        if (score >= 40 && !isTimeout) { // >= 80% của 50 điểm
-            let bBadge = document.getElementById('bonus-badge');
-            if(bBadge) bBadge.classList.remove('hidden');
+        // Confetti Effect for S+ and A
+        if(percent >= 70) {
+            var duration = 3 * 1000;
+            var animationEnd = Date.now() + duration;
+            var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 100 };
+            function randomInRange(min, max) { return Math.random() * (max - min) + min; }
+            var interval = setInterval(function() {
+                var timeLeftCon = animationEnd - Date.now();
+                if (timeLeftCon <= 0) { return clearInterval(interval); }
+                var particleCount = 50 * (timeLeftCon / duration);
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+            }, 250);
         }
 
-        // Feedback Logic
-        let failedBisector = results.some(r => !r.passed && r.topic === 'Phân giác');
-        let failedMixed = results.some(r => !r.passed && r.topic === 'Tổng hợp');
-        
-        let fbText = "";
         if (isTimeout) {
-            fbText = "⏱️ HẾT GIỜ! Hệ thống đã tự động kết thúc bài kiểm tra. Em hãy làm lại và tăng tốc độ xử lý lên nhé!";
-        } else if (corrects === 10) {
-            fbText = "Tuyệt vời! Em đã làm chủ hoàn toàn kiến thức về các đường đồng quy trong tam giác. Không gì có thể làm khó em nữa!";
-        } else {
-            fbText = "Em đã rất nỗ lực! Để trở nên xuất sắc hơn, em cần chú ý ôn tập thêm về:<br><br>";
-            if (failedBisector) fbText += "⭐ <strong>Tính chất ba đường phân giác</strong> và khoảng cách từ tâm đến các cạnh.<br>";
-            if (failedMixed) fbText += "⭐ <strong>Đặc điểm của các đường:</strong> Trung tuyến (trung điểm, trọng tâm), Trung trực (cách đều 3 đỉnh), Đường cao (trực tâm).";
+            alert("⏱️ HẾT GIỜ! Bài kiểm tra đã tự động nộp.");
         }
-        let cFeedback = document.getElementById('cert-feedback');
-        if(cFeedback) cFeedback.innerHTML = fbText;
     }
-
-    // Capture "Enter" key for text inputs
-    document.addEventListener('keydown', function(e) {
-        if(e.key === 'Enter') {
-            let screenGame = document.getElementById('screen-game');
-            if(screenGame && screenGame.classList.contains('flex')) {
-                let btn = document.getElementById('btn-action');
-                if(btn && !btn.disabled && btn.innerText === "KIỂM TRA ĐÁP ÁN") checkAnswer();
-            }
-        }
-    });
 
     function resetProgress() {
         if(confirm("Dữ liệu nhiệm vụ hiện tại sẽ bị xóa. Bạn có chắc chắn muốn khởi động lại hệ thống?")) {
