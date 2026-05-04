@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Học Viện Không Gian: Các Đường Đồng Quy</title>
+    <title>Học Viện Không Gian: Luyện Tập Ba Đường Phân Giác</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- MathJax -->
@@ -39,44 +39,28 @@
         
         #space-env { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; z-index: 0; }
         
-        /* Tinh vân (Nebula) */
         .galaxy-nebula {
             position: absolute; width: 200vw; height: 200vh; top: -50vh; left: -50vw;
             background-image: 
-                radial-gradient(ellipse at 30% 40%, rgba(139, 92, 246, 0.15) 0%, transparent 50%), /* Tím */
-                radial-gradient(ellipse at 70% 60%, rgba(14, 165, 233, 0.15) 0%, transparent 50%), /* Xanh Cyan */
-                radial-gradient(ellipse at 50% 20%, rgba(225, 29, 72, 0.1) 0%, transparent 40%);  /* Hồng */
+                radial-gradient(ellipse at 30% 40%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 70% 60%, rgba(14, 165, 233, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 20%, rgba(225, 29, 72, 0.1) 0%, transparent 40%);
             animation: cosmicDrift 30s ease-in-out infinite alternate;
         }
         @keyframes cosmicDrift { 0% { transform: rotate(0deg) scale(1); } 100% { transform: rotate(5deg) scale(1.1); } }
 
-        /* Các tầng sao tạo chiều sâu 3D */
         .star-layer { position: absolute; inset: 0; width: 100%; height: 200%; }
         .layer-1 { background-image: radial-gradient(1px 1px at 20px 30px, #fff, transparent), radial-gradient(1px 1px at 40px 70px, #fff, transparent), radial-gradient(1px 1px at 90px 40px, #fff, transparent); background-size: 150px 150px; animation: spacePan 100s linear infinite; opacity: 0.8; }
         .layer-2 { background-image: radial-gradient(2px 2px at 50px 160px, rgba(255,255,255,0.8), transparent), radial-gradient(1.5px 1.5px at 130px 80px, rgba(14,165,233,0.8), transparent); background-size: 250px 250px; animation: spacePan 70s linear infinite; opacity: 0.6; }
         .layer-3 { background-image: radial-gradient(3px 3px at 160px 120px, rgba(255,255,255,0.9), transparent), radial-gradient(2px 2px at 200px 250px, rgba(236,72,153,0.8), transparent); background-size: 400px 400px; animation: spacePan 40s linear infinite; opacity: 0.4; }
         @keyframes spacePan { from { transform: translateY(0); } to { transform: translateY(-50%); } }
 
-        /* Mưa sao băng */
-        .shooting-star {
-            position: absolute; width: 150px; height: 2px;
-            background: linear-gradient(to right, rgba(255,255,255,0), rgba(255,255,255,1));
-            transform: rotate(-45deg); opacity: 0; z-index: 1;
-            animation: shoot 8s infinite;
-        }
-        @keyframes shoot {
-            0% { transform: translateX(0) translateY(0) rotate(-45deg); opacity: 1; width: 0; }
-            5% { width: 150px; }
-            15% { transform: translateX(-400px) translateY(400px) rotate(-45deg); opacity: 0; }
-            100% { opacity: 0; }
-        }
-
         /* ================= UI ELEMENTS ================= */
         .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 1rem; box-shadow: 0 10px 30px rgba(0,0,0,0.1); z-index: 10; position: relative; transition: all 1s ease; }
         .theme-space .glass-card { 
             background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(16px);
-            border: 1px solid rgba(34, 211, 238, 0.3); /* Viền Cyan */
-            box-shadow: 0 0 20px rgba(34, 211, 238, 0.1), inset 0 0 15px rgba(139, 92, 246, 0.1); /* Sáng viền và trong */
+            border: 1px solid rgba(34, 211, 238, 0.3);
+            box-shadow: 0 0 20px rgba(34, 211, 238, 0.1), inset 0 0 15px rgba(139, 92, 246, 0.1);
         }
         .header-glass { background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); color: #1e40af; border-bottom: 2px solid #bfdbfe;}
         .theme-space .header-glass { background: rgba(2, 6, 23, 0.85); color: #22d3ee; border-bottom: 2px solid rgba(34, 211, 238, 0.4); box-shadow: 0 4px 20px rgba(34,211,238,0.15); }
@@ -86,10 +70,6 @@
         .theme-space .scifi-input { background: rgba(2, 6, 23, 0.7); border-color: #475569; color: #38bdf8; box-shadow: inset 0 0 10px rgba(0,0,0,0.5); }
         .scifi-input:focus { border-color: #3b82f6; box-shadow: 0 0 10px rgba(59, 130, 246, 0.3); }
         .theme-space .scifi-input:focus { border-color: #22d3ee; box-shadow: 0 0 15px rgba(34, 211, 238, 0.5); }
-        
-        .fillblank-select { display: inline-block; background: #f1f5f9; border: 2px dashed #3b82f6; color: #1d4ed8; font-weight: bold; padding: 0.2rem 0.5rem; border-radius: 0.5rem; outline: none; cursor: pointer; transition: all 0.2s; font-size: 1rem; appearance: auto;}
-        .theme-space .fillblank-select { background: rgba(30,41,59,0.8); border-color: #0ea5e9; color: #38bdf8; }
-        .fillblank-select:focus { border-style: solid; box-shadow: 0 0 8px rgba(59,130,246,0.5); }
 
         .btn-primary { background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: white; font-weight: bold; border-radius: 0.5rem; text-transform: uppercase; letter-spacing: 1px; transition: all 0.3s; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3); }
         .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(37, 99, 235, 0.4); filter: brightness(1.1);}
@@ -141,8 +121,6 @@
         ::-webkit-scrollbar { width: 8px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
-        
-        canvas { touch-action: none; }
     </style>
 </head>
 <body class="theme-earth h-screen w-screen flex flex-col" id="main-body">
@@ -163,9 +141,6 @@
         <div class="star-layer layer-1"></div>
         <div class="star-layer layer-2"></div>
         <div class="star-layer layer-3"></div>
-        <div class="shooting-star" style="top: 10%; right: 20%; animation-delay: 2s;"></div>
-        <div class="shooting-star" style="top: 30%; left: 10%; animation-delay: 5s;"></div>
-        <div class="shooting-star" style="top: 60%; right: 30%; animation-delay: 8s;"></div>
     </div>
 
     <!-- HEADER -->
@@ -179,7 +154,7 @@
                 👨‍🚀 <span id="header-name" class="ml-1 font-black">---</span>
             </div>
             <div class="bg-slate-800 text-white px-3 md:px-4 py-1 md:py-1.5 rounded-lg font-mono font-bold border border-slate-600 flex items-center shadow-inner">
-                ⏱️ <span id="header-time" class="ml-1 md:ml-2 text-lg tracking-widest">05:00</span>
+                ⏱️ <span id="header-time" class="ml-1 md:ml-2 text-lg tracking-widest">03:00</span>
             </div>
             <div class="bg-yellow-400 text-yellow-900 px-3 md:px-4 py-1 md:py-1.5 rounded-lg font-black border-2 border-yellow-500 shadow-sm flex items-center">
                 🏆 <span class="hidden sm:inline ml-1">Điểm:</span> <span id="header-score" class="ml-1 md:ml-2 text-lg md:text-xl inline-block transition-transform duration-300">0</span>
@@ -203,28 +178,28 @@
                         <div class="text-3xl">⏱️</div>
                         <div>
                             <h4 class="font-bold text-blue-900 text-base">Mục tiêu & Thời gian</h4>
-                            <p class="text-xs md:text-sm text-slate-700 leading-snug">Hoàn thành <strong>10 Nhiệm vụ</strong> đa dạng (Trắc nghiệm, Điền khuyết, Ghép nối) trong <strong>5 phút</strong>.</p>
+                            <p class="text-xs md:text-sm text-slate-700 leading-snug">Hoàn thành <strong>6 Nhiệm vụ</strong> ôn tập tính chất ba đường phân giác trong <strong>3 phút</strong>.</p>
                         </div>
                     </div>
                     <div class="bg-blue-50/90 border border-blue-200 p-4 rounded-xl shadow-sm flex items-start gap-3">
                         <div class="text-3xl">🌌</div>
                         <div>
                             <h4 class="font-bold text-blue-900 text-base">Hành trình 2 Chặng</h4>
-                            <p class="text-xs md:text-sm text-slate-700 leading-snug"><strong>Chặng 1:</strong> Tính toán Phân giác (Mặt đất).<br><strong>Chặng 2:</strong> Lý thuyết Tổng hợp (Vũ trụ).</p>
+                            <p class="text-xs md:text-sm text-slate-700 leading-snug"><strong>Chặng 1:</strong> Tính toán Phân giác (Mặt đất).<br><strong>Chặng 2:</strong> Gợi mở Khái niệm (Vũ trụ).</p>
                         </div>
                     </div>
                     <div class="bg-blue-50/90 border border-blue-200 p-4 rounded-xl shadow-sm flex items-start gap-3">
                         <div class="text-3xl">⚖️</div>
                         <div>
                             <h4 class="font-bold text-blue-900 text-base">Hệ thống Tính điểm</h4>
-                            <p class="text-xs md:text-sm text-slate-700 leading-snug">Đúng lần 1: <strong class="text-green-600">+5 điểm</strong>.<br>Đúng lần 2: <strong class="text-green-600">+3 điểm</strong>.<br>Sai mỗi lần: <strong class="text-red-500">-2 điểm</strong>.</p>
+                            <p class="text-xs md:text-sm text-slate-700 leading-snug">Đúng lần 1: <strong class="text-green-600">+5 điểm</strong>.<br>Mỗi lần sai: <strong class="text-red-500">-2 điểm</strong>.<br>Hệ thống sẽ <strong>đổi số liệu mới</strong> sau mỗi lần em tính sai.</p>
                         </div>
                     </div>
                     <div class="bg-blue-50/90 border border-blue-200 p-4 rounded-xl shadow-sm flex items-start gap-3">
                         <div class="text-3xl">🎖️</div>
                         <div>
                             <h4 class="font-bold text-blue-900 text-base">Hệ thống Xếp hạng</h4>
-                            <p class="text-xs md:text-sm text-slate-700 leading-snug">Cấp độ: S (Xuất sắc), A (Giỏi), B (Khá), C (Cố gắng). Đạt Hạng S (>= 40đ) sẽ nhận thưởng 1+.</p>
+                            <p class="text-xs md:text-sm text-slate-700 leading-snug">Cấp độ: S (Xuất sắc), A (Giỏi), B (Khá), C (Cố gắng). Đạt Hạng S (>= 25đ) nhận thưởng 1+.</p>
                         </div>
                     </div>
                 </div>
@@ -241,7 +216,7 @@
             <!-- Progress Bar -->
             <div class="mb-3 flex flex-col w-full bg-white/70 backdrop-blur rounded-lg p-2 md:p-3 border border-slate-300 transition-all" id="progress-container">
                 <div class="flex justify-between text-sm font-bold text-blue-800 mb-2 transition-colors" id="progress-text-color">
-                    <span id="q-counter">Nhiệm vụ: 1 / 10</span>
+                    <span id="q-counter">Nhiệm vụ: 1 / 6</span>
                     <span id="q-topic">Chặng 1: Tính toán</span>
                 </div>
                 <div class="w-full h-2.5 bg-slate-300 rounded-full overflow-hidden border border-slate-400">
@@ -266,7 +241,7 @@
                     </div>
                     
                     <!-- Khung Vẽ Hình Minh Họa -->
-                    <div class="w-full lg:w-2/5 h-[180px] md:h-[220px] lg:h-auto bg-white rounded-xl shadow-inner border-2 border-slate-200 shrink-0 relative flex items-center justify-center overflow-hidden transition-all" id="canvas-wrapper">
+                    <div class="w-full lg:w-2/5 h-[220px] md:h-[260px] lg:h-auto bg-white rounded-xl shadow-inner border-2 border-slate-200 shrink-0 relative flex items-center justify-center overflow-hidden transition-all" id="canvas-wrapper">
                         <canvas id="qCanvas" class="w-full h-full absolute inset-0"></canvas>
                     </div>
                 </div>
@@ -278,7 +253,7 @@
                 <!-- Vùng Thao tác -->
                 <div class="mt-4 pt-4 border-t border-slate-300 border-opacity-30 flex flex-col sm:flex-row gap-4 items-center justify-between transition-colors shrink-0" id="action-border">
                     <div id="attempt-info" class="text-sm font-semibold opacity-70">
-                        Lượt thử: <span id="attempt-num" class="font-bold text-lg text-blue-600">1</span>/2
+                        Lượt thử: <span id="attempt-num" class="font-bold text-lg text-blue-600">1</span>/4
                     </div>
                     <button id="btn-action" onclick="checkAnswer()" class="btn-primary px-8 py-2.5 w-full sm:w-auto shadow-lg">KIỂM TRA ĐÁP ÁN</button>
                 </div>
@@ -295,8 +270,8 @@
     <!-- MÀN HÌNH CHUYỂN CẢNH (ROCKET) -->
     <div id="rocket-screen" class="hidden fixed inset-0 flex-col items-center justify-center text-white">
         <div class="absolute top-[15%] md:top-[20%] text-center z-20 px-4 animate-pulse">
-            <h2 class="text-2xl md:text-4xl font-black text-yellow-400 drop-shadow-[0_0_15px_rgba(250,204,21,0.8)] mb-2 uppercase tracking-widest">Đã nạp đủ nhiên liệu!</h2>
-            <p class="text-lg md:text-2xl font-bold text-cyan-300 drop-shadow-[0_0_10px_rgba(34,211,238,0.8)] uppercase tracking-wider">Bắt đầu hành trình Vũ trụ!</p>
+            <h2 class="text-2xl md:text-4xl font-black text-yellow-400 drop-shadow-[0_0_15px_rgba(250,204,21,0.8)] mb-2 uppercase tracking-widest">Hoàn thành Chặng 1!</h2>
+            <p class="text-lg md:text-2xl font-bold text-cyan-300 drop-shadow-[0_0_10px_rgba(34,211,238,0.8)] uppercase tracking-wider">Tiến vào Không Gian Khám Phá!</p>
         </div>
 
         <div id="countdown-layer" class="absolute inset-0 flex items-center justify-center z-10 mt-16">
@@ -329,27 +304,9 @@
         }
         return array;
     }
-    function distance(p1, p2) { return Math.hypot(p1.x - p2.x, p1.y - p2.y); }
-    function getIncenter(points) {
-        let a = distance(points[1], points[2]); let b = distance(points[0], points[2]); let c = distance(points[0], points[1]); 
-        let p = a + b + c; if(p === 0) return {x:0, y:0, r:0};
-        let Ix = (a*points[0].x + b*points[1].x + c*points[2].x) / p; let Iy = (a*points[0].y + b*points[1].y + c*points[2].y) / p;
-        return { x: Ix, y: Iy, r: (Math.sqrt((p/2) * (p/2-a) * (p/2-b) * (p/2-c))) / (p/2) };
-    }
-    function getCentroid(points) {
-        return { x: (points[0].x+points[1].x+points[2].x)/3, y: (points[0].y+points[1].y+points[2].y)/3 };
-    }
-    function getCircumcenter(pts) {
-        let A = pts[0], B = pts[1], C = pts[2];
-        let D = 2 * (A.x * (B.y - C.y) + B.x * (C.y - A.y) + C.x * (A.y - B.y));
-        if (Math.abs(D) < 0.001) return getCentroid(pts); // Fallback
-        let Ux = ((A.x*A.x + A.y*A.y) * (B.y - C.y) + (B.x*B.x + B.y*B.y) * (C.y - A.y) + (C.x*C.x + C.y*C.y) * (A.y - B.y)) / D;
-        let Uy = ((A.x*A.x + A.y*A.y) * (C.x - B.x) + (B.x*B.x + B.y*B.y) * (A.x - C.x) + (C.x*C.x + C.y*C.y) * (B.x - A.x)) / D;
-        return { x: Ux, y: Uy };
-    }
 
     // --- TIMER SYSTEM ---
-    let timeLeft = 300; // 5 minutes = 300 seconds
+    let timeLeft = 180; // 3 minutes = 180 seconds
     let timerInterval = null;
 
     function formatTime(seconds) {
@@ -378,11 +335,85 @@
     }
 
 
-    // --- ENGINE VẼ HÌNH (CANVAS) ---
-    function drawQuestionCanvas(qData) {
-        const c = document.getElementById('qCanvas'); if(!c) return;
+    // --- KHO CÂU HỎI TỰ ĐỘNG SINH ĐỀ ---
+    const qBank = {
+        // [0-2] MẶT ĐẤT - Tính toán (Góc và Khoảng cách)
+        0: () => { 
+            let angleB = rand(40, 80, 2); // Random góc chẵn từ 40 đến 80
+            return { 
+                text: `Cho $\\Delta ABC$ có tia phân giác $BI$ của góc $\\widehat{B}$ ($I$ nằm bên trong tam giác).<br><br>Biết $\\widehat{ABC} = ${angleB}^\\circ$. Tính số đo $\\widehat{IBC}$.`, 
+                ans: `${angleB / 2}`, unit: '°', type: 'input',
+                drawParams: { type: 'angle_bisector', angleVal: '?', forceAngleB: angleB, labels: ['A','B','C','I'] }
+            };
+        },
+        1: () => { 
+            let dist = rand(3, 12);
+            return { 
+                text: `Cho điểm $I$ là giao điểm ba đường phân giác của $\\Delta ABC$.<br><br>Biết khoảng cách từ $I$ đến cạnh $AB$ là $${dist}\\text{ cm}$. Hỏi khoảng cách từ $I$ đến cạnh $AC$ dài bao nhiêu?`, 
+                ans: `${dist}`, unit: 'cm', type: 'input',
+                drawParams: { type: 'bisector_dist', lines: [[0,1, `${dist} cm`, true], [0,2, '?', false]], labels: ['A','B','C','I'] }
+            };
+        },
+        2: () => { 
+            let coef = rand(2, 5); // 2x, 3x, 4x, 5x
+            let x = rand(2, 8);
+            let diff = coef - 1;
+            let sum = diff * x;
+            let offset1 = rand(1, sum - 1);
+            let offset2 = sum - offset1;
+
+            return { 
+                text: `Cho $\\Delta MNP$, điểm $I$ là giao điểm ba đường phân giác.<br><br>Khoảng cách từ $I$ đến $MN$ là $${coef}x - ${offset1}\\text{ (cm)}$. Khoảng cách từ $I$ đến $NP$ là $x + ${offset2}\\text{ (cm)}$. Tìm giá trị của $x$.`, 
+                ans: `${x}`, unit: '', type: 'input',
+                drawParams: { type: 'bisector_dist', lines: [[0,1, `${coef}x-${offset1}`, true], [1,2, `x+${offset2}`, true]], labels: ['M','N','P','I'] }
+            };
+        },
         
-        // Hide canvas if not needed
+        // [3-5] VŨ TRỤ - Lý thuyết & Mở rộng
+        3: () => { 
+            return { 
+                text: `Chọn khẳng định ĐÚNG khi nói về giao điểm ba đường phân giác của một tam giác:`, 
+                type: 'mcq', 
+                options: [
+                    'Điểm này cách đều ba cạnh của tam giác.',
+                    'Điểm này cách đều ba đỉnh của tam giác.',
+                    'Điểm này là trọng tâm của tam giác.',
+                    'Điểm này luôn nằm trên một cạnh của tam giác.'
+                ], 
+                ans: 'Điểm này cách đều ba cạnh của tam giác.',
+                drawParams: { type: 'none' }
+            };
+        },
+        4: () => { 
+            return { 
+                text: `Kéo thả các tính chất ở cột phải để ghép chính xác với các đường đồng quy ở cột trái:`, 
+                type: 'matching', 
+                left: ['Ba đường phân giác', 'Ba đường trung trực', 'Ba đường trung tuyến'], 
+                right: ['Cắt nhau tại điểm cách đều 3 cạnh', 'Cắt nhau tại điểm cách đều 3 đỉnh', 'Cắt nhau tại trọng tâm'],
+                ans: ['Cắt nhau tại điểm cách đều 3 cạnh', 'Cắt nhau tại điểm cách đều 3 đỉnh', 'Cắt nhau tại trọng tâm'],
+                drawParams: { type: 'none' }
+            };
+        },
+        5: () => { 
+            return { 
+                text: `🌟 **CÂU HỎI GỢI MỞ:**<br><br>Giao điểm $I$ của ba đường phân giác trong tam giác luôn cách đều ba cạnh một khoảng là $R$.<br>Nếu ta lấy điểm $I$ làm tâm, vẽ một đường tròn có bán kính đúng bằng khoảng cách $R$, thì đường tròn đó sẽ có đặc điểm gì?`, 
+                type: 'mcq', 
+                options: [
+                    'Đường tròn vừa chạm (tiếp xúc) cả 3 cạnh (Hình Xanh Lá).',
+                    'Đường tròn bị lọt thỏm, không chạm cạnh nào (Hình Xanh Dương).',
+                    'Đường tròn đi xuyên qua 3 cạnh ra ngoài (Hình Đỏ).',
+                    'Đường tròn đi qua 3 đỉnh của tam giác.'
+                ], 
+                ans: 'Đường tròn vừa chạm (tiếp xúc) cả 3 cạnh (Hình Xanh Lá).',
+                drawParams: { type: 'incircle_cases', labels: ['A','B','C','I'] }
+            };
+        }
+    };
+
+    // --- ĐỘNG CƠ VẼ HÌNH CHÍNH XÁC ---
+    function drawQuestionCanvas(qData) {
+        const cvs = document.getElementById('qCanvas'); if(!cvs) return;
+        
         if (qData.drawParams && qData.drawParams.type === 'none') {
             document.getElementById('canvas-wrapper').classList.add('hidden');
             document.getElementById('q-left-col').classList.replace('lg:w-3/5', 'w-full');
@@ -392,57 +423,57 @@
             document.getElementById('q-left-col').classList.replace('w-full', 'lg:w-3/5');
         }
 
-        const rect = c.parentElement.getBoundingClientRect(); if(rect.width===0) return;
+        const rect = cvs.parentElement.getBoundingClientRect(); if(rect.width===0) return;
         const dpr = window.devicePixelRatio || 1;
-        c.width = rect.width * dpr; c.height = rect.height * dpr;
-        const ctx = c.getContext('2d'); ctx.scale(dpr, dpr);
+        cvs.width = rect.width * dpr; cvs.height = rect.height * dpr;
+        const ctx = cvs.getContext('2d'); ctx.scale(dpr, dpr);
         ctx.clearRect(0, 0, rect.width, rect.height);
         
         let w = rect.width, h = rect.height;
         let isSpace = document.body.classList.contains('theme-space');
         
         let strokeColor = isSpace ? '#cbd5e1' : '#475569';
-        let fillColor = isSpace ? 'rgba(15, 23, 42, 0.5)' : '#ffffff'; /* Transparent dark fill */
+        let fillColor = isSpace ? 'rgba(15, 23, 42, 0.5)' : '#ffffff'; 
         let pointColor = isSpace ? '#22d3ee' : '#3b82f6';
         let textColor = isSpace ? '#ffffff' : '#0f172a';
         let hlColor = isSpace ? '#f472b6' : '#ea580c'; 
 
+        // Vẽ lưới (Grid)
         ctx.beginPath(); ctx.strokeStyle = isSpace ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.03)'; ctx.lineWidth=1;
         for(let x=0; x<=w; x+=20) { ctx.moveTo(x,0); ctx.lineTo(x,h); }
         for(let y=0; y<=h; y+=20) { ctx.moveTo(0,y); ctx.lineTo(w,y); }
         ctx.stroke();
 
-        ctx.lineWidth = 1.5;
-        let pts = [ {x: w*0.35, y: h*0.15}, {x: w*0.15, y: h*0.85}, {x: w*0.85, y: h*0.85} ]; 
-        let labels = qData.drawParams.labels || ['A','B','C','I'];
+        ctx.lineWidth = 2;
         let type = qData.drawParams.type;
+        let labels = qData.drawParams.labels;
 
-        if (type !== 'single_perp_bisector') {
-            ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); ctx.lineTo(pts[1].x, pts[1].y); ctx.lineTo(pts[2].x, pts[2].y); ctx.closePath();
-            ctx.fillStyle = fillColor; ctx.fill(); ctx.strokeStyle = strokeColor; ctx.stroke();
+        // Tính toán toạ độ tam giác hợp lý (Thu nhỏ lại để vừa khung hình)
+        let pts;
+        if (type === 'angle_bisector' && qData.drawParams.forceAngleB) {
+            let angleRad = qData.drawParams.forceAngleB * Math.PI / 180;
+            let bx = w * 0.25; let by = h * 0.75;
+            let cx = w * 0.75; let cy = h * 0.75;
+            let a_len = cx - bx; 
+            let c_len = a_len * 0.75; 
+            let ax = bx + c_len * Math.cos(angleRad);
+            let ay = by - c_len * Math.sin(angleRad);
+            pts = [ {x: ax, y: ay}, {x: bx, y: by}, {x: cx, y: cy} ];
+        } else {
+            pts = [ {x: w*0.45, y: h*0.25}, {x: w*0.25, y: h*0.75}, {x: w*0.75, y: h*0.75} ]; 
         }
 
-        const drawSegmentTick = (A, B, ticks, color) => {
-            let mx = (A.x+B.x)/2; let my = (A.y+B.y)/2;
-            let dx = B.x - A.x; let dy = B.y - A.y; let len = Math.hypot(dx,dy);
-            let nx = -dy/len; let ny = dx/len;
-            let tickLen = 6; let gap = 4;
-            ctx.strokeStyle = color; ctx.lineWidth = 1.5;
-            let start = -((ticks-1)*gap)/2;
-            for(let i=0; i<ticks; i++) {
-                let ox = nx * (start + i*gap); let oy = ny * (start + i*gap);
-                ctx.beginPath(); 
-                ctx.moveTo(mx + ox - dx*tickLen/len, my + oy - dy*tickLen/len); 
-                ctx.lineTo(mx + ox + dx*tickLen/len, my + oy + dy*tickLen/len); 
-                ctx.stroke();
-            }
-        };
+        // Vẽ khung tam giác
+        ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); ctx.lineTo(pts[1].x, pts[1].y); ctx.lineTo(pts[2].x, pts[2].y); ctx.closePath();
+        ctx.fillStyle = fillColor; ctx.fill(); ctx.strokeStyle = strokeColor; ctx.stroke();
 
+        // Hàm hỗ trợ vẽ kí hiệu góc và vuông góc
         const drawAngleMark = (vertex, p1, p2, color, ticks, labelTxt='') => {
-            let a1 = Math.atan2(p1.y - vertex.y, p1.x - vertex.x); let a2 = Math.atan2(p2.y - vertex.y, p2.x - vertex.x);
+            let a1 = Math.atan2(p1.y - vertex.y, p1.x - vertex.x); 
+            let a2 = Math.atan2(p2.y - vertex.y, p2.x - vertex.x);
             let diff = a2 - a1; while (diff > Math.PI) diff -= 2 * Math.PI; while (diff < -Math.PI) diff += 2 * Math.PI;
             
-            let anticlockwise = diff < 0; let radius = 30;
+            let anticlockwise = diff < 0; let radius = 35;
             ctx.beginPath(); ctx.arc(vertex.x, vertex.y, radius, a1, a2, anticlockwise);
             ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.stroke();
 
@@ -468,46 +499,94 @@
             ctx.beginPath(); ctx.moveTo(P.x, P.y); ctx.lineTo(Fx, Fy);
             ctx.strokeStyle = isHl ? hlColor : strokeColor; 
             ctx.lineWidth = isHl ? 2.5 : 1.5; 
-            ctx.setLineDash(isHl ? [] : [5,5]); ctx.stroke(); ctx.setLineDash([]);
+            ctx.setLineDash([5,5]); ctx.stroke(); ctx.setLineDash([]);
             
-            let size = 8; let nx = Fx-P.x; let ny = Fy-P.y; let nl = Math.hypot(nx,ny); let unx=nx/nl; let uny=ny/nl;
+            // Kí hiệu vuông góc
+            let size = 10; let nx = Fx-P.x; let ny = Fy-P.y; let nl = Math.hypot(nx,ny); let unx=nx/nl; let uny=ny/nl;
             ctx.beginPath(); ctx.moveTo(Fx-udx*size, Fy-udy*size); ctx.lineTo(Fx-udx*size-unx*size, Fy-udy*size-uny*size); ctx.lineTo(Fx-unx*size, Fy-uny*size);
             ctx.strokeStyle = isSpace ? '#4ade80' : '#22c55e'; ctx.lineWidth = 1.5; ctx.stroke();
 
+            // Kí hiệu bằng nhau (tick) trên đoạn vuông góc
+            let mx = (P.x + Fx) / 2; let my = (P.y + Fy) / 2;
+            let tickLen = 6;
+            ctx.beginPath(); ctx.moveTo(mx - udx*tickLen, my - udy*tickLen); ctx.lineTo(mx + udx*tickLen, my + udy*tickLen);
+            ctx.strokeStyle = isHl ? hlColor : strokeColor; ctx.lineWidth = 2; ctx.stroke();
+
+            // Label
             if(dText) {
                 ctx.fillStyle = isHl ? hlColor : (isSpace ? '#cbd5e1' : '#64748b'); 
-                ctx.font = isHl ? "bold 16px Arial" : "bold 14px Arial";
+                ctx.font = isHl ? "bold 18px Arial" : "bold 16px Arial";
                 ctx.textAlign = "center"; ctx.textBaseline = "middle";
-                ctx.fillText(dText, (P.x+Fx)/2 - uny*15, (P.y+Fy)/2 + unx*15);
+                ctx.fillText(dText, (P.x+Fx)/2 - uny*25, (P.y+Fy)/2 + unx*25);
             }
         };
 
-        if (type === 'bisector_dist') {
-            let I = getIncenter(pts);
-            ctx.beginPath(); ctx.moveTo(pts[1].x, pts[1].y); ctx.lineTo(I.x, I.y); ctx.moveTo(pts[2].x, pts[2].y); ctx.lineTo(I.x, I.y);
-            ctx.strokeStyle = isSpace ? 'rgba(56,189,248,0.3)' : 'rgba(59,130,246,0.3)'; ctx.lineWidth=1.5; ctx.stroke();
-            drawPerpDist(I, pts[1], pts[2], qData.drawParams.val1, true); 
-            drawPerpDist(I, pts[2], pts[0], qData.drawParams.val2, false); 
+        // Tính I (Tâm nội tiếp)
+        let a = Math.hypot(pts[1].x - pts[2].x, pts[1].y - pts[2].y);
+        let b = Math.hypot(pts[0].x - pts[2].x, pts[0].y - pts[2].y);
+        let c = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        let p = a + b + c;
+        let I = { x: (a*pts[0].x + b*pts[1].x + c*pts[2].x)/p, y: (a*pts[0].y + b*pts[1].y + c*pts[2].y)/p };
+
+        if (type === 'angle_bisector') {
+            // Vẽ tia phân giác góc B
+            ctx.beginPath(); ctx.moveTo(pts[1].x, pts[1].y); ctx.lineTo(I.x, I.y); 
+            ctx.strokeStyle = pointColor; ctx.lineWidth = 2; ctx.stroke();
+            
+            drawAngleMark(pts[1], pts[0], I, strokeColor, 1); 
+            drawAngleMark(pts[1], I, pts[2], strokeColor, 1, qData.drawParams.angleVal ? qData.drawParams.angleVal+'°' : '');
+            
+            // Vẽ I
+            ctx.beginPath(); ctx.arc(I.x, I.y, 4, 0, Math.PI*2); ctx.fillStyle=pointColor; ctx.fill();
+            ctx.fillStyle=textColor; ctx.fillText(labels[3], I.x+15, I.y-10);
+        }
+        else if (type === 'bisector_dist') {
+            // Vẽ 3 tia phân giác đứt đoạn để thể hiện tính giao điểm
+            ctx.beginPath(); 
+            ctx.moveTo(pts[0].x, pts[0].y); ctx.lineTo(I.x, I.y);
+            ctx.moveTo(pts[1].x, pts[1].y); ctx.lineTo(I.x, I.y);
+            ctx.moveTo(pts[2].x, pts[2].y); ctx.lineTo(I.x, I.y);
+            ctx.strokeStyle = isSpace ? 'rgba(56,189,248,0.4)' : 'rgba(59,130,246,0.4)'; ctx.lineWidth=1.5; ctx.stroke();
+            
+            // Vẽ kí hiệu góc phân giác
+            drawAngleMark(pts[0], pts[1], I, strokeColor, 1); drawAngleMark(pts[0], I, pts[2], strokeColor, 1);
+            drawAngleMark(pts[1], pts[2], I, strokeColor, 2); drawAngleMark(pts[1], I, pts[0], strokeColor, 2);
+            drawAngleMark(pts[2], pts[0], I, strokeColor, 3); drawAngleMark(pts[2], I, pts[1], strokeColor, 3);
+
+            // Vẽ khoảng cách
+            if (qData.drawParams.lines) {
+                qData.drawParams.lines.forEach(l => {
+                    drawPerpDist(I, pts[l[0]], pts[l[1]], l[2], l[3]);
+                });
+            }
+            
             ctx.beginPath(); ctx.arc(I.x, I.y, 4, 0, Math.PI*2); ctx.fillStyle=pointColor; ctx.fill();
             ctx.fillStyle=textColor; ctx.fillText(labels[3], I.x+15, I.y-10);
         } 
-        else if (type === 'angle_bisector') {
-            let vIdx = qData.drawParams.vertex; let V = pts[vIdx]; let P1 = pts[(vIdx+2)%3]; let P2 = pts[(vIdx+1)%3];
-            let I = getIncenter(pts);
-            ctx.beginPath(); ctx.moveTo(V.x, V.y); ctx.lineTo(I.x, I.y); ctx.strokeStyle = pointColor; ctx.lineWidth=2; ctx.stroke();
-            drawAngleMark(V, P1, I, strokeColor, 1); drawAngleMark(V, I, P2, strokeColor, 1, qData.drawParams.angleVal ? qData.drawParams.angleVal+'°' : '');
+        else if (type === 'incircle_cases') {
+            // 1. Nhỏ hơn (Lọt thỏm) - Xanh dương
+            ctx.beginPath(); ctx.arc(I.x, I.y, I.r * 0.5, 0, Math.PI*2);
+            ctx.strokeStyle = '#3b82f6'; ctx.setLineDash([5, 5]); ctx.lineWidth = 2; ctx.stroke();
+            
+            // 2. Lớn hơn (Cắt xuyên) - Đỏ
+            ctx.beginPath(); ctx.arc(I.x, I.y, I.r * 1.8, 0, Math.PI*2);
+            ctx.strokeStyle = '#ef4444'; ctx.setLineDash([5, 5]); ctx.lineWidth = 2; ctx.stroke();
+            
+            // 3. Chuẩn xác R (Tiếp xúc) - Xanh lá
+            ctx.beginPath(); ctx.arc(I.x, I.y, I.r, 0, Math.PI*2);
+            ctx.strokeStyle = '#22c55e'; ctx.setLineDash([5, 5]); ctx.lineWidth = 3; ctx.stroke();
+            
+            ctx.setLineDash([]); // Reset
+            
+            // Draw Perpendicular to show R
+            drawPerpDist(I, pts[1], pts[2], 'R', true);
+
+            // Draw I
             ctx.beginPath(); ctx.arc(I.x, I.y, 4, 0, Math.PI*2); ctx.fillStyle=pointColor; ctx.fill();
             ctx.fillStyle=textColor; ctx.fillText(labels[3], I.x+15, I.y-10);
-        }
-        else if (type === 'incircle') {
-            let I = getIncenter(pts);
-            ctx.beginPath(); ctx.arc(I.x, I.y, I.r, 0, Math.PI*2); ctx.strokeStyle = hlColor; ctx.stroke();
-            ctx.beginPath(); ctx.arc(I.x, I.y, 4, 0, Math.PI*2); ctx.fillStyle=pointColor; ctx.fill();
-            ctx.fillStyle=textColor; ctx.fillText(labels[3], I.x+15, I.y-10);
-            if(qData.drawParams.val1) drawPerpDist(I, pts[0], pts[1], qData.drawParams.val1, true); 
-            if(qData.drawParams.val2) drawPerpDist(I, pts[1], pts[2], qData.drawParams.val2, false); 
         }
 
+        // Vẽ các đỉnh tam giác
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
         ctx.fillStyle = textColor; ctx.font = "bold 16px Arial";
         const drawV = (p, l, ox, oy) => {
@@ -518,108 +597,6 @@
     }
 
 
-    // --- KHO CÂU HỎI (GENERATORS) ĐA DẠNG ---
-    const qBank = {
-        // [0-4] PHÂN GIÁC (MẶT ĐẤT) - Tính toán cơ bản
-        0: (isRetry) => { 
-            let val = rand(6, 25); let isXYZ = isRetry;
-            return { 
-                text: `Cho $\\Delta ${isXYZ?'XYZ':'ABC'}$, điểm $${isXYZ?'O':'I'}$ là giao điểm ba đường phân giác.<br><br>Khoảng cách từ tâm $${isXYZ?'O':'I'}$ đến cạnh $${isXYZ?'XY':'BC'}$ là $${val}$. Hỏi khoảng cách từ $${isXYZ?'O':'I'}$ đến cạnh $${isXYZ?'XZ':'AC'}$ bằng bao nhiêu?`, 
-                ans: `${val}`, unit: 'cm', type: 'input',
-                drawParams: { type: 'bisector_dist', val1: val, val2: '?', labels: isXYZ ? ['X','Y','Z','O'] : ['A','B','C','I'] }
-            };
-        },
-        1: (isRetry) => { 
-            let a = rand(2, 9); let b = rand(15, 30); let isMNP = !isRetry;
-            return { 
-                text: `Tâm đường tròn nội tiếp $G$ của $\\Delta ${isMNP?'MNP':'DEF'}$ cách cạnh $${isMNP?'MN':'DE'}$ một khoảng là $x + ${a}$ và cách cạnh $${isMNP?'NP':'EF'}$ một khoảng $${b}$.<br><br>Tìm giá trị của $x$.`, 
-                ans: `${b-a}`, unit: '', type: 'input',
-                drawParams: { type: 'incircle', val1: `x+${a}`, val2: b, labels: isMNP ? ['M','N','P','G'] : ['D','E','F','G'] }
-            };
-        },
-        2: (isRetry) => { 
-            let a = rand(1, 10); let b = rand(1, 10); let isHIK = isRetry;
-            return { 
-                text: `Cho $\\Delta ${isHIK?'HIK':'DEF'}$, $J$ là giao điểm ba đường phân giác.<br><br>Biết khoảng cách từ $J$ đến $${isHIK?'HI':'DE'}$ là $3x - ${a}$, khoảng cách từ $J$ đến $${isHIK?'IK':'EF'}$ là $2x + ${b}$. Tìm $x$.`, 
-                ans: `${a+b}`, unit: '', type: 'input',
-                drawParams: { type: 'bisector_dist', val1: `3x-${a}`, val2: `2x+${b}`, labels: isHIK ? ['H','I','K','J'] : ['D','E','F','J'] }
-            };
-        },
-        3: (isRetry) => { 
-            let a = rand(20, 45)*2; let isCI = isRetry;
-            return { 
-                text: `Tia $${isCI?'CI':'BI'}$ là phân giác của $\\widehat{${isCI?'ACB':'ABC'}}$.<br>Biết số đo góc nhỏ $\\widehat{${isCI?'ICB':'IBC'}} = ${a/2}^\\circ$.<br><br>Tính số đo của toàn bộ góc lớn $\\widehat{${isCI?'ACB':'ABC'}}$.`, 
-                ans: `${a}`, unit: '°', type: 'input',
-                drawParams: { type: 'angle_bisector', vertex: isCI ? 2 : 1, angleVal: a/2, labels: isCI ? ['A','C','B','I'] : ['A','B','C','I'] }
-            };
-        },
-        4: (isRetry) => { 
-            let a = rand(4, 15); let isABC = isRetry;
-            return { 
-                text: `Cho $I$ là tâm đường tròn nội tiếp $\\Delta ${isABC?'ABC':'HIK'}$. Biết **tổng** khoảng cách từ $I$ đến cả 3 cạnh là $${a*3}\\text{ cm}$.<br><br>Hỏi khoảng cách từ $I$ đến cạnh $${isABC?'AB':'HI'}$ dài bao nhiêu?`, 
-                ans: `${a}`, unit: 'cm', type: 'input',
-                drawParams: { type: 'incircle', labels: isABC ? ['A','B','C','I'] : ['H','I','K','I'] }
-            };
-        },
-        
-        // [5-9] VŨ TRỤ - Lý thuyết & Đa dạng hóa (Matching, Fill-blank, MCQ)
-        5: (isRetry) => { 
-            let lData = isRetry 
-                ? { left: ['Đường phân giác', 'Đường trung trực', 'Đường cao'], right: ['Tâm đường tròn nội tiếp', 'Tâm đường tròn ngoại tiếp', 'Trực tâm'] }
-                : { left: ['Đường trung tuyến', 'Đường cao', 'Đường trung trực'], right: ['Trọng tâm', 'Trực tâm', 'Tâm đường tròn ngoại tiếp'] };
-            return { 
-                text: `Thử thách Ghép nối: Kéo thả các giao điểm ở cột phải để ghép đúng với tên của 3 đường đồng quy ở cột trái.`, 
-                type: 'matching', left: lData.left, right: lData.right, ans: lData.right, 
-                drawParams: { type: 'none' }
-            };
-        },
-        6: (isRetry) => { 
-            let opts1 = ['Trọng tâm', 'Trực tâm', 'Tâm nội tiếp', 'Tâm ngoại tiếp'];
-            let opts2 = ['cách đều 3 đỉnh', 'cách đều 3 cạnh', 'nằm trên cạnh', 'chia tỉ lệ 2:1'];
-            let tpl = isRetry 
-                ? "Giao điểm của ba đường trung trực là [1], điểm này có tính chất [2] của tam giác."
-                : "Giao điểm của ba đường phân giác là [1], điểm này có tính chất [2] của tam giác.";
-            let ansArr = isRetry ? ['Tâm ngoại tiếp', 'cách đều 3 đỉnh'] : ['Tâm nội tiếp', 'cách đều 3 cạnh'];
-            return { 
-                text: `Điền vào chỗ trống: Chọn cụm từ chính xác nhất hoàn thành định lý.`, 
-                type: 'fillblank', template: tpl, options: [opts1, opts2], ans: ansArr,
-                drawParams: { type: 'none' }
-            };
-        },
-        7: (isRetry) => { 
-            return { 
-                text: isRetry ? `Đặc điểm của Trọng tâm trong tam giác là gì?` : `Khẳng định nào sau đây là **SAI** về các đường đồng quy?`, 
-                type: 'mcq', 
-                options: isRetry ? ['Cách đều 3 cạnh', 'Cách đỉnh một khoảng bằng 2/3 độ dài trung tuyến đi qua đỉnh đó', 'Luôn là trực tâm', 'Cách đều 3 đỉnh'] : ['Giao điểm 3 đường trung trực cách đều 3 đỉnh.', 'Giao điểm 3 đường cao là Trực tâm.', 'Tâm đường tròn nội tiếp cách đều 3 đỉnh.', 'Trọng tâm chia trung tuyến theo tỉ lệ 2:1.'], 
-                ans: isRetry ? 'Cách đỉnh một khoảng bằng 2/3 độ dài trung tuyến đi qua đỉnh đó' : 'Tâm đường tròn nội tiếp cách đều 3 đỉnh.',
-                drawParams: { type: 'none' }
-            };
-        },
-        8: (isRetry) => { 
-            let opts1 = ['vuông góc', 'song song', 'cắt nhau', 'đi qua'];
-            let opts2 = ['đỉnh', 'trung điểm', 'giao điểm', 'trọng tâm'];
-            let tpl = isRetry 
-                ? "Đường cao là đường thẳng kẻ từ một đỉnh và [1] với cạnh đối diện."
-                : "Đường trung trực của một đoạn thẳng là đường thẳng [1] với đoạn thẳng đó tại [2] của nó.";
-            let ansArr = isRetry ? ['vuông góc'] : ['vuông góc', 'trung điểm'];
-            return { 
-                text: `Đọc kĩ các định nghĩa và chọn từ điền vào chỗ trống:`, 
-                type: 'fillblank', template: tpl, options: isRetry ? [opts1] : [opts1, opts2], ans: ansArr,
-                drawParams: { type: 'none' }
-            };
-        },
-        9: (isRetry) => { 
-            let lData = isRetry 
-                ? { left: ['Trọng tâm', 'Trực tâm'], right: ['Giao điểm 3 đường trung tuyến', 'Giao điểm 3 đường cao'] }
-                : { left: ['Tâm đường tròn nội tiếp', 'Tâm đường tròn ngoại tiếp'], right: ['Cách đều 3 cạnh', 'Cách đều 3 đỉnh'] };
-            return { 
-                text: `Kéo thả các tính chất ở cột phải để ghép chính xác với các Điểm đặc biệt ở cột trái.`, 
-                type: 'matching', left: lData.left, right: lData.right, ans: lData.right,
-                drawParams: { type: 'none' }
-            };
-        }
-    };
-
     // --- APP STATE ---
     let studentName = "";
     let currentQ = 0; 
@@ -629,6 +606,7 @@
     let results = []; 
     let selectedMcq = "";
     let sortableInst = null;
+    const MAX_ATTEMPTS = 4; // 1 lượt chính + 3 lượt thử lại
 
     // --- LOGIC GIAO DIỆN ---
     function updateScore(pts) {
@@ -655,26 +633,26 @@
         document.getElementById('screen-game').classList.replace('hidden', 'flex');
         
         startTimer();
-        loadQuestion(currentQ, false);
+        loadQuestion(currentQ);
     }
 
-    function loadQuestion(idx, isRetry) {
-        attempt = isRetry ? 1 : 0;
+    function loadQuestion(idx) {
+        attempt = 0;
         selectedMcq = "";
-        currentQData = qBank[idx](isRetry);
+        currentQData = qBank[idx](); // Sinh đề ngẫu nhiên mới
         
         // Progress UI
         let counterEl = document.getElementById('q-counter');
-        if(counterEl) counterEl.innerText = `Nhiệm vụ: ${idx + 1} / 10`;
+        if(counterEl) counterEl.innerText = `Nhiệm vụ: ${idx + 1} / 6`;
         let topicEl = document.getElementById('q-topic');
-        if(topicEl) topicEl.innerText = idx < 5 ? "Chặng 1: Phân Giác" : "Chặng 2: Tổng Hợp Các Đường";
+        if(topicEl) topicEl.innerText = idx < 3 ? "Chặng 1: Tính Toán" : "Chặng 2: Mở Rộng Lý Thuyết";
         let progEl = document.getElementById('q-progress');
-        if(progEl) progEl.style.width = `${((idx) / 10) * 100}%`;
+        if(progEl) progEl.style.width = `${((idx) / 6) * 100}%`;
         
         let attemptEl = document.getElementById('attempt-num');
         if(attemptEl) {
-            attemptEl.innerText = attempt + 1;
-            attemptEl.className = attempt === 0 ? "font-bold text-lg text-blue-600 dark:text-cyan-400" : "font-bold text-lg text-orange-500";
+            attemptEl.innerText = `${attempt + 1}/${MAX_ATTEMPTS}`;
+            attemptEl.className = "font-bold text-lg text-blue-600 dark:text-cyan-400";
         }
         
         // Render text
@@ -700,16 +678,6 @@
             });
             ansArea.appendChild(grid);
         } 
-        else if (currentQData.type === 'fillblank') {
-            let htmlText = currentQData.template;
-            currentQData.options.forEach((optsArr, i) => {
-                let selHtml = `<select id="fb-${i}" class="fillblank-select mx-1"><option value="" disabled selected>--Chọn--</option>`;
-                shuffle([...optsArr]).forEach(opt => { selHtml += `<option value="${opt}">${opt}</option>`; });
-                selHtml += `</select>`;
-                htmlText = htmlText.replace(`[${i+1}]`, selHtml);
-            });
-            qTextEl.innerHTML = `${currentQData.text}<br><br><div class="leading-loose text-lg">${htmlText}</div>`;
-        }
         else if (currentQData.type === 'matching') {
             qTextEl.innerHTML = currentQData.text;
             let matchHtml = `<div class="flex gap-4 w-full">
@@ -733,7 +701,7 @@
             let inp = document.createElement('input');
             inp.type = "text"; inp.id = "text-ans";
             inp.className = "scifi-input !text-2xl flex-grow md:flex-grow-0";
-            inp.placeholder = "0"; inp.autocomplete = "off";
+            inp.placeholder = "?"; inp.autocomplete = "off";
             wrap.appendChild(inp);
             if(currentQData.unit) {
                 let unitLabel = document.createElement('span');
@@ -785,37 +753,26 @@
 
     function checkAnswer() {
         let isCorrect = false;
-        let errHint = ""; // Lời nhắc khi sai
+        let errHint = ""; 
         
         if (currentQData.type === 'mcq') {
             if(!selectedMcq) { alert("Vui lòng chọn 1 đáp án!"); return; }
             isCorrect = (selectedMcq === currentQData.ans);
         } 
-        else if (currentQData.type === 'fillblank') {
-            isCorrect = true;
-            for(let i=0; i<currentQData.ans.length; i++) {
-                let sel = document.getElementById('fb-'+i);
-                if(sel.value !== currentQData.ans[i]) {
-                    isCorrect = false;
-                    errHint = `Ô trống thứ ${i+1} chưa chính xác.`;
-                    break;
-                }
-            }
-        }
         else if (currentQData.type === 'matching') {
             let rightItems = document.querySelectorAll('#match-right .match-item-drag span.flex-grow');
             isCorrect = true;
             for(let i=0; i<rightItems.length; i++) {
                 if(rightItems[i].innerText.trim() !== currentQData.ans[i]) {
                     isCorrect = false;
-                    errHint = `Hàng thứ ${i+1} ghép chưa đúng.`;
+                    errHint = `Ghép nối chưa chính xác. Hãy kiểm tra lại!`;
                     break;
                 }
             }
         }
         else {
             let inputEl = document.getElementById('text-ans');
-            if(!inputEl || !inputEl.value.trim()) { alert("Vui lòng nhập số!"); return; }
+            if(!inputEl || !inputEl.value.trim()) { alert("Vui lòng nhập đáp án!"); return; }
             isCorrect = (inputEl.value.trim().toLowerCase() === currentQData.ans.toLowerCase());
         }
 
@@ -825,12 +782,9 @@
         if (isCorrect) {
             let pts = (attempt === 0) ? 5 : 3;
             updateScore(pts);
-            results.push({ q: currentQ, passed: true, topic: currentQ < 5 ? 'Phân giác' : 'Tổng hợp' });
+            results.push({ q: currentQ, passed: true, topic: currentQ < 3 ? 'Tính toán' : 'Lý thuyết' });
             
-            // Xanh hóa input nếu đúng
-            if (currentQData.type === 'fillblank') {
-                for(let i=0; i<currentQData.ans.length; i++) { document.getElementById('fb-'+i).classList.add('success'); }
-            } else if (currentQData.type === 'matching' && sortableInst) {
+            if (currentQData.type === 'matching' && sortableInst) {
                 sortableInst.option("disabled", true);
                 let items = document.querySelectorAll('.match-item-drag');
                 items.forEach(el => { el.style.borderColor = '#10b981'; el.style.color = '#10b981'; });
@@ -841,24 +795,45 @@
             setTimeout(goToNext, 1500);
         } else {
             updateScore(-2);
-            
-            // Đỏ hóa ô bị sai
-            if (currentQData.type === 'fillblank') {
-                for(let i=0; i<currentQData.ans.length; i++) { 
-                    let sel = document.getElementById('fb-'+i);
-                    if(sel.value && sel.value !== currentQData.ans[i]) { sel.classList.add('error'); setTimeout(()=>{sel.classList.remove('error');}, 2000); }
-                }
-            }
 
-            if (attempt === 0) {
-                let addHint = errHint ? ` (${errHint})` : '';
-                showFeedback('warning', `⚠️ CHƯA CHÍNH XÁC! BỊ TRỪ 2 ĐIỂM.${addHint}<br><span class="text-sm font-normal mt-1 block">Hệ thống đang tải lại một biến thể khác của nhiệm vụ này...</span>`);
-                setTimeout(() => { loadQuestion(currentQ, true); }, 2500);
-            } else {
-                results.push({ q: currentQ, passed: false, topic: currentQ < 5 ? 'Phân giác' : 'Tổng hợp' });
+            if (attempt < MAX_ATTEMPTS - 1) { // 3 lần thử lại = max 4 attempts
+                attempt++;
+                let attemptEl = document.getElementById('attempt-num');
+                if(attemptEl) {
+                    attemptEl.innerText = `${attempt + 1}/${MAX_ATTEMPTS}`;
+                    attemptEl.className = "font-bold text-lg text-orange-500";
+                }
                 
-                let ansStr = currentQData.type === 'matching' || currentQData.type === 'fillblank' ? currentQData.ans.join(' | ') : currentQData.ans;
-                showFeedback('error', `❌ NHIỆM VỤ THẤT BẠI! BỊ TRỪ 2 ĐIỂM.<br><span class="font-normal mt-2 block">Đáp án đúng là: <strong class="text-xl text-red-600 dark:text-yellow-400">${ansStr}</strong></span>`);
+                // --- THAY ĐỔI ĐỀ BÀI NGẪU NHIÊN ---
+                let oldAns = currentQData.ans;
+                let newData = qBank[currentQ]();
+                // Đảm bảo đáp án mới không bị trùng với đáp án cũ ở các câu tính toán
+                if(currentQ < 3) {
+                    let safety = 0;
+                    while(newData.ans === oldAns && safety < 10) {
+                        newData = qBank[currentQ]();
+                        safety++;
+                    }
+                }
+                currentQData = newData;
+
+                let addHint = errHint ? ` (${errHint})` : ' (Hệ thống đã thay đổi số liệu, em hãy tính lại nhé!)';
+                showFeedback('warning', `⚠️ CHƯA CHÍNH XÁC! BỊ TRỪ 2 ĐIỂM.<br><span class="text-sm font-normal mt-1 block">${addHint}<br>Em còn ${MAX_ATTEMPTS - attempt} cơ hội thử lại.</span>`);
+                
+                // Cập nhật lại UI câu hỏi mới
+                document.getElementById('question-text').innerHTML = currentQData.text;
+                let inputEl = document.getElementById('text-ans');
+                if(inputEl) { inputEl.value = ""; inputEl.focus(); }
+                
+                setTimeout(() => { drawQuestionCanvas(currentQData); }, 100);
+                if (window.MathJax) { MathJax.typesetPromise([document.getElementById('question-text')]); }
+                
+                if(btn) btn.disabled = false;
+            } else {
+                results.push({ q: currentQ, passed: false, topic: currentQ < 3 ? 'Tính toán' : 'Lý thuyết' });
+                
+                let ansStr = currentQData.type === 'matching' ? "Hãy nhớ lại lý thuyết 3 đường đồng quy!" : currentQData.ans;
+                showFeedback('error', `❌ NHIỆM VỤ THẤT BẠI! BỊ TRỪ 2 ĐIỂM.<br><span class="font-normal mt-2 block">Đáp án đúng: <strong class="text-xl text-red-600 dark:text-yellow-400">${ansStr}</strong></span>`);
                 if(btn) {
                     btn.innerText = "TIẾP TỤC ➔";
                     btn.disabled = false;
@@ -869,7 +844,7 @@
     }
 
     function goToNext() {
-        if (currentQ === 4) { // Hết câu 5 (index 4)
+        if (currentQ === 2) { // Hết câu 3 (index 2) -> Chuyển sang Vũ Trụ
             document.getElementById('screen-game').classList.replace('flex', 'hidden');
             let rocket = document.getElementById('rocket-screen');
             if(rocket) { rocket.classList.remove('hidden'); rocket.classList.add('flex'); }
@@ -922,25 +897,25 @@
                 if(spaceEnv) spaceEnv.classList.remove('hidden');
 
                 currentQ++;
-                loadQuestion(currentQ, false);
+                loadQuestion(currentQ);
             }, 5500);
             return;
         }
 
         currentQ++;
-        if (currentQ >= 10) { finishGame(false); } else { loadQuestion(currentQ, false); }
+        if (currentQ >= 6) { finishGame(false); } else { loadQuestion(currentQ); }
     }
 
     function renderCertificateRank(percent) {
         let rankData = { grade: '', title: '', color: '', glow: '', msg: '' };
-        if (percent >= 90) { 
-            rankData = { grade: 'S+', title: 'XUẤT SẮC', color: 'text-yellow-400', glow: 'shadow-[0_0_50px_rgba(250,204,21,0.6)]', border: 'border-yellow-400', msg: 'Thành tích hoàn hảo! Em đã làm chủ toàn bộ kiến thức không gian Hình học.' };
-        } else if (percent >= 70) {
-            rankData = { grade: 'A', title: 'GIỎI', color: 'text-green-400', glow: 'shadow-[0_0_40px_rgba(74,222,128,0.5)]', border: 'border-green-400', msg: 'Rất tốt! Em nắm vững kiến thức các đường đồng quy trong tam giác.' };
-        } else if (percent >= 50) {
-            rankData = { grade: 'B', title: 'KHÁ', color: 'text-blue-400', glow: 'shadow-[0_0_30px_rgba(59,130,246,0.4)]', border: 'border-blue-400', msg: 'Khá khen cho sự nỗ lực! Em cần chú ý hơn một chút ở phần lý thuyết tổng hợp.' };
+        if (percent >= 85) { // >= 25/30
+            rankData = { grade: 'S', title: 'XUẤT SẮC', color: 'text-yellow-400', glow: 'shadow-[0_0_50px_rgba(250,204,21,0.6)]', border: 'border-yellow-400', msg: 'Thành tích hoàn hảo! Em đã làm chủ toàn bộ kiến thức 3 đường phân giác.' };
+        } else if (percent >= 65) { // ~20/30
+            rankData = { grade: 'A', title: 'GIỎI', color: 'text-green-400', glow: 'shadow-[0_0_40px_rgba(74,222,128,0.5)]', border: 'border-green-400', msg: 'Rất tốt! Em đã vượt qua xuất sắc các bài toán khoảng cách và góc.' };
+        } else if (percent >= 50) { // ~15/30
+            rankData = { grade: 'B', title: 'KHÁ', color: 'text-blue-400', glow: 'shadow-[0_0_30px_rgba(59,130,246,0.4)]', border: 'border-blue-400', msg: 'Khá khen cho sự nỗ lực! Em cần cẩn thận hơn ở các câu hỏi tính toán.' };
         } else {
-            rankData = { grade: 'C', title: 'CẦN CỐ GẮNG', color: 'text-slate-400', glow: 'shadow-[0_0_20px_rgba(148,163,184,0.3)]', border: 'border-slate-500', msg: 'Hệ thống ghi nhận sự cố gắng. Hãy ôn lại kỹ tính chất phân giác và trực tâm, trọng tâm nhé!' };
+            rankData = { grade: 'C', title: 'CẦN CỐ GẮNG', color: 'text-slate-400', glow: 'shadow-[0_0_20px_rgba(148,163,184,0.3)]', border: 'border-slate-500', msg: 'Hệ thống ghi nhận sự cố gắng. Hãy ôn lại kỹ tính chất phân giác cách đều 3 cạnh nhé!' };
         }
 
         let certHtml = `
@@ -955,16 +930,16 @@
 
                     <h2 class="text-xl md:text-2xl font-bold text-slate-300 tracking-widest uppercase mb-2 mt-8 md:mt-0">Học Viện Không Gian</h2>
                     <h1 class="text-3xl md:text-5xl font-black ${rankData.color} my-4 uppercase tracking-wider">${studentName}</h1>
-                    <p class="text-base md:text-lg text-slate-300 mb-6">Xếp loại <strong class="${rankData.color}">${rankData.title}</strong> chương trình Huấn luyện: <br><strong class="text-white text-xl">Các Đường Đồng Quy Trong Tam Giác</strong></p>
+                    <p class="text-base md:text-lg text-slate-300 mb-6">Xếp loại <strong class="${rankData.color}">${rankData.title}</strong> chương trình Huấn luyện: <br><strong class="text-white text-xl">Ba Đường Phân Giác Của Tam Giác</strong></p>
                     
                     <div class="flex flex-col md:flex-row justify-center gap-4 md:gap-10 mb-8">
                         <div class="bg-slate-800 rounded-xl p-4 border border-slate-600 min-w-[140px] shadow-inner">
                             <p class="text-xs text-slate-400 uppercase tracking-widest mb-1 font-bold">Tổng điểm</p>
-                            <p class="text-4xl font-black ${rankData.color}">${score}<span class="text-xl text-slate-500">/50</span></p>
+                            <p class="text-4xl font-black ${rankData.color}">${score}<span class="text-xl text-slate-500">/30</span></p>
                         </div>
                         <div class="bg-slate-800 rounded-xl p-4 border border-slate-600 min-w-[140px] shadow-inner">
                             <p class="text-xs text-slate-400 uppercase tracking-widest mb-1 font-bold">Vượt ải</p>
-                            <p class="text-4xl font-black text-white">${results.filter(r => r.passed).length}<span class="text-xl text-slate-500">/10</span></p>
+                            <p class="text-4xl font-black text-white">${results.filter(r => r.passed).length}<span class="text-xl text-slate-500">/6</span></p>
                         </div>
                     </div>
 
@@ -991,13 +966,11 @@
         document.getElementById('screen-game').classList.replace('flex', 'hidden');
         document.getElementById('screen-cert').classList.remove('hidden');
         
-        let percent = (score / 50) * 100;
+        let percent = (score / 30) * 100;
 
-        // Render Certificate HTML based on score
         renderCertificateRank(percent);
 
-        // Confetti Effect for S+ and A
-        if(percent >= 70) {
+        if(percent >= 80) {
             var duration = 3 * 1000;
             var animationEnd = Date.now() + duration;
             var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 100 };
@@ -1012,16 +985,9 @@
         }
 
         if (isTimeout) {
-            alert("⏱️ HẾT GIỜ! Bài kiểm tra đã tự động nộp.");
+            alert("⏱️ HẾT GIỜ! Bài luyện tập đã tự động nộp.");
         }
     }
-
-    function resetProgress() {
-        if(confirm("Dữ liệu nhiệm vụ hiện tại sẽ bị xóa. Bạn có chắc chắn muốn khởi động lại hệ thống?")) {
-            window.location.reload();
-        }
-    }
-
 </script>
 </body>
 </html>
